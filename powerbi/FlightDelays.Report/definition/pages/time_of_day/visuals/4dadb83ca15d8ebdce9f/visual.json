@@ -1,0 +1,90 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "4dadb83ca15d8ebdce9f",
+  "position": {
+    "x": 16,
+    "y": 16,
+    "z": 1000,
+    "width": 1248,
+    "height": 340,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "by_carrier_hour"
+                    }
+                  },
+                  "Property": "dep_hour"
+                }
+              },
+              "queryRef": "by_carrier_hour.dep_hour",
+              "nativeQueryRef": "dep_hour"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "On-time Rate by Hour"
+                }
+              },
+              "queryRef": "_Measures.On-time Rate by Hour",
+              "nativeQueryRef": "On-time Rate by Hour"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Delays snowball through the day'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Line chart of on-time rate by scheduled departure hour'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

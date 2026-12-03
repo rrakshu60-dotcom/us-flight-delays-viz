@@ -1,0 +1,108 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "5b34fd88e0fefcfd434d",
+  "position": {
+    "x": 16,
+    "y": 364,
+    "z": 3000,
+    "width": 600,
+    "height": 340,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "columnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "cancellations_by_month_reason"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "cancellations_by_month_reason.month",
+              "nativeQueryRef": "month"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "cancellations_by_month_reason"
+                    }
+                  },
+                  "Property": "cancel_reason_label"
+                }
+              },
+              "queryRef": "cancellations_by_month_reason.cancel_reason_label",
+              "nativeQueryRef": "cancel_reason_label"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Cancellations"
+                }
+              },
+              "queryRef": "_Measures.Cancellations",
+              "nativeQueryRef": "Cancellations"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cancellations by month and reason'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Stacked column chart of cancellations by month and reason'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

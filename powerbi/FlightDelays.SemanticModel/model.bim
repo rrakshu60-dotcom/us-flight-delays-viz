@@ -1,0 +1,908 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "by_carrier_month",
+        "columns": [
+          {
+            "name": "carrier",
+            "dataType": "string",
+            "sourceColumn": "carrier",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month",
+            "dataType": "int64",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "flights",
+            "dataType": "int64",
+            "sourceColumn": "flights",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancelled",
+            "dataType": "int64",
+            "sourceColumn": "cancelled",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "diverted",
+            "dataType": "int64",
+            "sourceColumn": "diverted",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "completed",
+            "dataType": "int64",
+            "sourceColumn": "completed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time",
+            "dataType": "int64",
+            "sourceColumn": "on_time",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed",
+            "dataType": "int64",
+            "sourceColumn": "delayed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "arr_delay_mean",
+            "dataType": "double",
+            "sourceColumn": "arr_delay_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dep_delay_mean",
+            "dataType": "double",
+            "sourceColumn": "dep_delay_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time_rate",
+            "dataType": "double",
+            "sourceColumn": "on_time_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancel_rate",
+            "dataType": "double",
+            "sourceColumn": "cancel_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed_rate",
+            "dataType": "double",
+            "sourceColumn": "delayed_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "carrier_name",
+            "dataType": "string",
+            "sourceColumn": "carrier_name",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "by_carrier_month",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectFolder & \"tableau\\data\\by_carrier_month.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"carrier\", type text}, {\"month\", Int64.Type}, {\"flights\", Int64.Type}, {\"cancelled\", Int64.Type}, {\"diverted\", Int64.Type}, {\"completed\", Int64.Type}, {\"on_time\", Int64.Type}, {\"delayed\", Int64.Type}, {\"arr_delay_mean\", type number}, {\"dep_delay_mean\", type number}, {\"on_time_rate\", type number}, {\"cancel_rate\", type number}, {\"delayed_rate\", type number}, {\"carrier_name\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "by_carrier_hour",
+        "columns": [
+          {
+            "name": "carrier",
+            "dataType": "string",
+            "sourceColumn": "carrier",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dep_hour",
+            "dataType": "int64",
+            "sourceColumn": "dep_hour",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "flights",
+            "dataType": "int64",
+            "sourceColumn": "flights",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancelled",
+            "dataType": "int64",
+            "sourceColumn": "cancelled",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "diverted",
+            "dataType": "int64",
+            "sourceColumn": "diverted",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "completed",
+            "dataType": "int64",
+            "sourceColumn": "completed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time",
+            "dataType": "int64",
+            "sourceColumn": "on_time",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed",
+            "dataType": "int64",
+            "sourceColumn": "delayed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "arr_delay_mean",
+            "dataType": "double",
+            "sourceColumn": "arr_delay_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dep_delay_mean",
+            "dataType": "double",
+            "sourceColumn": "dep_delay_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time_rate",
+            "dataType": "double",
+            "sourceColumn": "on_time_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancel_rate",
+            "dataType": "double",
+            "sourceColumn": "cancel_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed_rate",
+            "dataType": "double",
+            "sourceColumn": "delayed_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "carrier_name",
+            "dataType": "string",
+            "sourceColumn": "carrier_name",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "by_carrier_hour",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectFolder & \"tableau\\data\\by_carrier_hour.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"carrier\", type text}, {\"dep_hour\", Int64.Type}, {\"flights\", Int64.Type}, {\"cancelled\", Int64.Type}, {\"diverted\", Int64.Type}, {\"completed\", Int64.Type}, {\"on_time\", Int64.Type}, {\"delayed\", Int64.Type}, {\"arr_delay_mean\", type number}, {\"dep_delay_mean\", type number}, {\"on_time_rate\", type number}, {\"cancel_rate\", type number}, {\"delayed_rate\", type number}, {\"carrier_name\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "by_weekday_hour",
+        "columns": [
+          {
+            "name": "day_of_week",
+            "dataType": "int64",
+            "sourceColumn": "day_of_week",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dep_hour",
+            "dataType": "int64",
+            "sourceColumn": "dep_hour",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "flights",
+            "dataType": "int64",
+            "sourceColumn": "flights",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancelled",
+            "dataType": "int64",
+            "sourceColumn": "cancelled",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "diverted",
+            "dataType": "int64",
+            "sourceColumn": "diverted",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "completed",
+            "dataType": "int64",
+            "sourceColumn": "completed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time",
+            "dataType": "int64",
+            "sourceColumn": "on_time",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed",
+            "dataType": "int64",
+            "sourceColumn": "delayed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "arr_delay_mean",
+            "dataType": "double",
+            "sourceColumn": "arr_delay_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dep_delay_mean",
+            "dataType": "double",
+            "sourceColumn": "dep_delay_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time_rate",
+            "dataType": "double",
+            "sourceColumn": "on_time_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancel_rate",
+            "dataType": "double",
+            "sourceColumn": "cancel_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed_rate",
+            "dataType": "double",
+            "sourceColumn": "delayed_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "weekday",
+            "dataType": "string",
+            "sourceColumn": "weekday",
+            "summarizeBy": "none",
+            "sortByColumn": "day_of_week"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "by_weekday_hour",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectFolder & \"tableau\\data\\by_weekday_hour.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"day_of_week\", Int64.Type}, {\"dep_hour\", Int64.Type}, {\"flights\", Int64.Type}, {\"cancelled\", Int64.Type}, {\"diverted\", Int64.Type}, {\"completed\", Int64.Type}, {\"on_time\", Int64.Type}, {\"delayed\", Int64.Type}, {\"arr_delay_mean\", type number}, {\"dep_delay_mean\", type number}, {\"on_time_rate\", type number}, {\"cancel_rate\", type number}, {\"delayed_rate\", type number}, {\"weekday\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "by_airport",
+        "columns": [
+          {
+            "name": "code",
+            "dataType": "string",
+            "sourceColumn": "code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "flights",
+            "dataType": "int64",
+            "sourceColumn": "flights",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancelled",
+            "dataType": "int64",
+            "sourceColumn": "cancelled",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "diverted",
+            "dataType": "int64",
+            "sourceColumn": "diverted",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "completed",
+            "dataType": "int64",
+            "sourceColumn": "completed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time",
+            "dataType": "int64",
+            "sourceColumn": "on_time",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed",
+            "dataType": "int64",
+            "sourceColumn": "delayed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "arr_delay_mean",
+            "dataType": "double",
+            "sourceColumn": "arr_delay_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dep_delay_mean",
+            "dataType": "double",
+            "sourceColumn": "dep_delay_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time_rate",
+            "dataType": "double",
+            "sourceColumn": "on_time_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancel_rate",
+            "dataType": "double",
+            "sourceColumn": "cancel_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed_rate",
+            "dataType": "double",
+            "sourceColumn": "delayed_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dep_delayed_rate",
+            "dataType": "double",
+            "sourceColumn": "dep_delayed_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "taxi_out_mean",
+            "dataType": "double",
+            "sourceColumn": "taxi_out_mean",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "name",
+            "dataType": "string",
+            "sourceColumn": "name",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "city",
+            "dataType": "string",
+            "sourceColumn": "city",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "lat",
+            "dataType": "double",
+            "sourceColumn": "lat",
+            "summarizeBy": "none",
+            "dataCategory": "Latitude"
+          },
+          {
+            "name": "lon",
+            "dataType": "double",
+            "sourceColumn": "lon",
+            "summarizeBy": "none",
+            "dataCategory": "Longitude"
+          },
+          {
+            "name": "ranked",
+            "dataType": "boolean",
+            "sourceColumn": "ranked",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "by_airport",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectFolder & \"tableau\\data\\by_airport.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"code\", type text}, {\"flights\", Int64.Type}, {\"cancelled\", Int64.Type}, {\"diverted\", Int64.Type}, {\"completed\", Int64.Type}, {\"on_time\", Int64.Type}, {\"delayed\", Int64.Type}, {\"arr_delay_mean\", type number}, {\"dep_delay_mean\", type number}, {\"on_time_rate\", type number}, {\"cancel_rate\", type number}, {\"delayed_rate\", type number}, {\"dep_delayed_rate\", type number}, {\"taxi_out_mean\", type number}, {\"name\", type text}, {\"city\", type text}, {\"state\", type text}, {\"lat\", type number}, {\"lon\", type number}, {\"ranked\", type logical}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "by_cause",
+        "columns": [
+          {
+            "name": "cause_key",
+            "dataType": "string",
+            "sourceColumn": "cause_key",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delay_minutes",
+            "dataType": "double",
+            "sourceColumn": "delay_minutes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cause",
+            "dataType": "string",
+            "sourceColumn": "cause",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "share",
+            "dataType": "double",
+            "sourceColumn": "share",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "by_cause",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectFolder & \"tableau\\data\\by_cause.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"cause_key\", type text}, {\"delay_minutes\", type number}, {\"cause\", type text}, {\"share\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "by_carrier_cause",
+        "columns": [
+          {
+            "name": "carrier",
+            "dataType": "string",
+            "sourceColumn": "carrier",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cause",
+            "dataType": "string",
+            "sourceColumn": "cause",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "minutes_per_flight",
+            "dataType": "double",
+            "sourceColumn": "minutes_per_flight",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "carrier_name",
+            "dataType": "string",
+            "sourceColumn": "carrier_name",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "by_carrier_cause",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectFolder & \"tableau\\data\\by_carrier_cause.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"carrier\", type text}, {\"cause\", type text}, {\"minutes_per_flight\", type number}, {\"carrier_name\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "cancellations_by_month_reason",
+        "columns": [
+          {
+            "name": "month",
+            "dataType": "int64",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancel_reason_label",
+            "dataType": "string",
+            "sourceColumn": "cancel_reason_label",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancellations",
+            "dataType": "int64",
+            "sourceColumn": "cancellations",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "cancellations_by_month_reason",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectFolder & \"tableau\\data\\cancellations_by_month_reason.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"month\", Int64.Type}, {\"cancel_reason_label\", type text}, {\"cancellations\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "kpis",
+        "columns": [
+          {
+            "name": "flights",
+            "dataType": "int64",
+            "sourceColumn": "flights",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_time_rate",
+            "dataType": "double",
+            "sourceColumn": "on_time_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cancel_rate",
+            "dataType": "double",
+            "sourceColumn": "cancel_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "divert_rate",
+            "dataType": "double",
+            "sourceColumn": "divert_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delayed_rate",
+            "dataType": "double",
+            "sourceColumn": "delayed_rate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "avg_delay_when_delayed",
+            "dataType": "double",
+            "sourceColumn": "avg_delay_when_delayed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "median_delay_when_delayed",
+            "dataType": "int64",
+            "sourceColumn": "median_delay_when_delayed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "total_delay_hours",
+            "dataType": "double",
+            "sourceColumn": "total_delay_hours",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "carriers",
+            "dataType": "int64",
+            "sourceColumn": "carriers",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "airports",
+            "dataType": "int64",
+            "sourceColumn": "airports",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "first_date",
+            "dataType": "string",
+            "sourceColumn": "first_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "last_date",
+            "dataType": "string",
+            "sourceColumn": "last_date",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "threshold_min",
+            "dataType": "int64",
+            "sourceColumn": "threshold_min",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "kpis",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source   = Csv.Document(File.Contents(ProjectFolder & \"tableau\\data\\kpis.csv\"), [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),",
+                "    Typed    = Table.TransformColumnTypes(Promoted, {{\"flights\", Int64.Type}, {\"on_time_rate\", type number}, {\"cancel_rate\", type number}, {\"divert_rate\", type number}, {\"delayed_rate\", type number}, {\"avg_delay_when_delayed\", type number}, {\"median_delay_when_delayed\", Int64.Type}, {\"total_delay_hours\", type number}, {\"carriers\", Int64.Type}, {\"airports\", Int64.Type}, {\"first_date\", type text}, {\"last_date\", type text}, {\"threshold_min\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "AirlinePicker",
+        "columns": [
+          {
+            "name": "carrier_name",
+            "dataType": "string",
+            "type": "calculatedTableColumn",
+            "isNameInferred": true,
+            "isDataTypeInferred": true,
+            "sourceColumn": "[carrier_name]",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "AirlinePicker",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": "SELECTCOLUMNS ( DISTINCT ( by_carrier_month[carrier_name] ), \"carrier_name\", by_carrier_month[carrier_name] )"
+            }
+          }
+        ]
+      },
+      {
+        "name": "_Measures",
+        "columns": [
+          {
+            "name": "Column",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "Column"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "_Measures",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #table(type table [Column = text], {})",
+                "in",
+                "    Source"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "On-time Rate",
+            "expression": "DIVIDE ( SUM ( by_carrier_month[on_time] ), SUM ( by_carrier_month[flights] ) )",
+            "formatString": "0.0%",
+            "displayFolder": "KPIs"
+          },
+          {
+            "name": "Cancel Rate",
+            "expression": "DIVIDE ( SUM ( by_carrier_month[cancelled] ), SUM ( by_carrier_month[flights] ) )",
+            "formatString": "0.0%",
+            "displayFolder": "KPIs"
+          },
+          {
+            "name": "Flights",
+            "expression": "SUM ( by_carrier_month[flights] )",
+            "formatString": "#,0",
+            "displayFolder": "KPIs"
+          },
+          {
+            "name": "Network On-time Rate",
+            "expression": "CALCULATE ( [On-time Rate], REMOVEFILTERS ( by_carrier_month[carrier_name] ) )",
+            "formatString": "0.0%",
+            "displayFolder": "KPIs"
+          },
+          {
+            "name": "Gap vs Network (pp)",
+            "expression": "( [On-time Rate] - [Network On-time Rate] ) * 100",
+            "formatString": "+0.0;-0.0;0.0",
+            "displayFolder": "KPIs"
+          },
+          {
+            "name": "Wilson Low",
+            "expression": [
+              "VAR n = [Flights]  VAR p = [On-time Rate]  VAR z = 1.959964",
+              "RETURN DIVIDE ( p + z ^ 2 / ( 2 * n ) - z * SQRT ( p * ( 1 - p ) / n + z ^ 2 / ( 4 * n ^ 2 ) ), 1 + z ^ 2 / n )"
+            ],
+            "formatString": "0.0%",
+            "displayFolder": "KPIs"
+          },
+          {
+            "name": "Wilson High",
+            "expression": [
+              "VAR n = [Flights]  VAR p = [On-time Rate]  VAR z = 1.959964",
+              "RETURN DIVIDE ( p + z ^ 2 / ( 2 * n ) + z * SQRT ( p * ( 1 - p ) / n + z ^ 2 / ( 4 * n ^ 2 ) ), 1 + z ^ 2 / n )"
+            ],
+            "formatString": "0.0%",
+            "displayFolder": "KPIs"
+          },
+          {
+            "name": "Highlight Colour",
+            "expression": [
+              "VAR sel = SELECTEDVALUE ( AirlinePicker[carrier_name] )",
+              "RETURN IF ( ISBLANK ( sel ) || SELECTEDVALUE ( by_carrier_month[carrier_name] ) = sel, \"#257DE0\", \"#C4C4C4\" )"
+            ],
+            "displayFolder": "Highlight"
+          },
+          {
+            "name": "Worst Month Label",
+            "expression": [
+              "VAR t = ADDCOLUMNS ( VALUES ( by_carrier_month[month] ), \"@r\", [On-time Rate] )",
+              "RETURN FORMAT ( DATE ( 2000, MINX ( TOPN ( 1, t, [@r], ASC ), by_carrier_month[month] ), 1 ), \"MMMM\" )"
+            ],
+            "displayFolder": "Highlight"
+          },
+          {
+            "name": "On-time Rate by Hour",
+            "expression": "DIVIDE ( SUM ( by_carrier_hour[on_time] ), SUM ( by_carrier_hour[flights] ) )",
+            "formatString": "0.0%",
+            "displayFolder": "Time of day"
+          },
+          {
+            "name": "Not On-time Rate (weekday x hour)",
+            "expression": "1 - DIVIDE ( SUM ( by_weekday_hour[on_time] ), SUM ( by_weekday_hour[flights] ) )",
+            "formatString": "0.0%",
+            "displayFolder": "Time of day"
+          },
+          {
+            "name": "Share of Delay Minutes",
+            "expression": "SUM ( by_cause[share] )",
+            "formatString": "0.0%",
+            "displayFolder": "Causes"
+          },
+          {
+            "name": "Delay Minutes per Flight",
+            "expression": "SUM ( by_carrier_cause[minutes_per_flight] )",
+            "formatString": "0.0",
+            "displayFolder": "Causes"
+          },
+          {
+            "name": "Cancellations",
+            "expression": "SUM ( cancellations_by_month_reason[cancellations] )",
+            "formatString": "#,0",
+            "displayFolder": "Causes"
+          },
+          {
+            "name": "Airport Flights",
+            "expression": "SUM ( by_airport[flights] )",
+            "formatString": "#,0",
+            "displayFolder": "Airports"
+          },
+          {
+            "name": "Departure Delayed Rate",
+            "expression": [
+              "// flight-weighted, so it stays correct when several airports are in context",
+              "DIVIDE ( SUMX ( by_airport, by_airport[dep_delayed_rate] * by_airport[flights] ), SUM ( by_airport[flights] ) )"
+            ],
+            "formatString": "0.0%",
+            "displayFolder": "Airports"
+          },
+          {
+            "name": "Airport Latitude",
+            "expression": "AVERAGE ( by_airport[lat] )",
+            "formatString": "0.00",
+            "displayFolder": "Airports"
+          },
+          {
+            "name": "Airport Longitude",
+            "expression": "AVERAGE ( by_airport[lon] )",
+            "formatString": "0.00",
+            "displayFolder": "Airports"
+          }
+        ]
+      }
+    ],
+    "relationships": [],
+    "expressions": [
+      {
+        "name": "ProjectFolder",
+        "kind": "m",
+        "expression": [
+          "\"C:\\Projects\\us-flight-delays-viz\\\" meta [IsParameterQuery = true, Type = \"Text\", IsParameterQueryRequired = true]"
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"ProjectFolder\", \"by_carrier_month\", \"by_carrier_hour\", \"by_weekday_hour\", \"by_airport\", \"by_cause\", \"by_carrier_cause\", \"cancellations_by_month_reason\", \"kpis\", \"_Measures\"]"
+      }
+    ]
+  }
+}

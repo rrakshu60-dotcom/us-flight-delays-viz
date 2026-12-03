@@ -1,0 +1,9 @@
+bucket_order,bucket,flights,share,late_minutes,is_late,is_early
+1,early 15+,1098212,0.192196,0.0,False,True
+2,early 0-15,2402687,0.420491,0.0,False,True
+3,0-15,1149670,0.201202,6451500.0,False,False
+4,15-30,412835,0.0722496,8660660.0,True,False
+5,30-60,325013,0.05688,13631200.0,True,False
+6,60-120,209335,0.0366354,17449200.0,True,False
+7,120-180,68395,0.0119697,9883080.0,True,False
+8,inf+,47861,0.00837608,13027800.0,True,False

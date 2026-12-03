@@ -1,8 +1,9 @@
 # Tableau build guide: "Why flights run late"
 
-The pipeline produces every input. This guide builds the published Tableau Public workbook from them in about 45 minutes.
+The pipeline produces every input, and `tableau/build_workbook.py` turns this spec into **`tableau/FlightDelays.twbx`**
+(see [`README.md`](README.md)). This guide documents the design and is also the checklist for polishing the generated
+workbook in Tableau: reference lines, the dual-axis CI band, filters, actions and the phone layout are quicker to add by hand.
 The workbook mirrors `story/index.html`, so the two can be checked against each other: the numbers must match.
-_(A `.twbx` cannot be generated or tested without Tableau. Building it from this spec is part of the exercise.)_
 
 ## 0. Setup
 1. Install the palettes: copy `tableau/Preferences.tps` into *My Tableau Repository* and restart Tableau.

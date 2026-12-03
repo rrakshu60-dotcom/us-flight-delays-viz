@@ -1,0 +1,126 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "211049142d41413ace21",
+  "position": {
+    "x": 628,
+    "y": 16,
+    "z": 2000,
+    "width": 636,
+    "height": 688,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "stackedBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "by_carrier_cause"
+                    }
+                  },
+                  "Property": "carrier_name"
+                }
+              },
+              "queryRef": "by_carrier_cause.carrier_name",
+              "nativeQueryRef": "carrier_name"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "by_carrier_cause"
+                    }
+                  },
+                  "Property": "cause"
+                }
+              },
+              "queryRef": "by_carrier_cause.cause",
+              "nativeQueryRef": "cause"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Delay Minutes per Flight"
+                }
+              },
+              "queryRef": "_Measures.Delay Minutes per Flight",
+              "nativeQueryRef": "Delay Minutes per Flight"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Delay Minutes per Flight"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Delay minutes per scheduled flight, by airline and cause'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Stacked bar chart of delay minutes per flight by airline and cause'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.0.0/schema.json",
+  "themeCollection": {
+    "customTheme": {
+      "name": "flight_delays_theme.json",
+      "type": "RegisteredResources",
+      "reportVersionAtImport": {
+        "visual": "2.3.0",
+        "page": "2.0.0",
+        "report": "3.0.0"
+      }
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "flight_delays_theme.json",
+          "path": "flight_delays_theme.json",
+          "type": "CustomTheme"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "bafe0e7c1cb1763f2e86",
+  "position": {
+    "x": 644,
+    "y": 414,
+    "z": 7000,
+    "width": 620,
+    "height": 290,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "by_carrier_month"
+                    }
+                  },
+                  "Property": "carrier_name"
+                }
+              },
+              "queryRef": "by_carrier_month.carrier_name",
+              "nativeQueryRef": "carrier_name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Flights"
+                }
+              },
+              "queryRef": "_Measures.Flights",
+              "nativeQueryRef": "Flights"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "On-time Rate"
+                }
+              },
+              "queryRef": "_Measures.On-time Rate",
+              "nativeQueryRef": "On-time Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Wilson Low"
+                }
+              },
+              "queryRef": "_Measures.Wilson Low",
+              "nativeQueryRef": "Wilson Low"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Wilson High"
+                }
+              },
+              "queryRef": "_Measures.Wilson High",
+              "nativeQueryRef": "Wilson High"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Gap vs Network (pp)"
+                }
+              },
+              "queryRef": "_Measures.Gap vs Network (pp)",
+              "nativeQueryRef": "Gap vs Network (pp)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Airlines with 95% Wilson intervals'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table of airlines with on-time rate and confidence interval'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

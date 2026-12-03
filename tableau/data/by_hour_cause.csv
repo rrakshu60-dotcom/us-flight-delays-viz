@@ -1,0 +1,121 @@
+dep_hour,cause,share
+0,Late-arriving aircraft,0.308624
+0,"Airline (crew, maintenance, …)",0.442402
+0,"National air system (ATC, volume)",0.235742
+0,Extreme weather,0.0121483
+0,Security,0.00108349
+1,Late-arriving aircraft,0.321415
+1,"Airline (crew, maintenance, …)",0.401648
+1,"National air system (ATC, volume)",0.257568
+1,Extreme weather,0.0185126
+1,Security,0.000857725
+2,Late-arriving aircraft,0.60391
+2,"Airline (crew, maintenance, …)",0.211102
+2,"National air system (ATC, volume)",0.156891
+2,Extreme weather,0.0105278
+2,Security,0.017569
+3,Late-arriving aircraft,0.793395
+3,"Airline (crew, maintenance, …)",0.0895898
+3,"National air system (ATC, volume)",0.116787
+3,Extreme weather,0.000228545
+3,Security,0
+4,Late-arriving aircraft,0.647904
+4,"Airline (crew, maintenance, …)",0.261663
+4,"National air system (ATC, volume)",0.0904327
+4,Extreme weather,0
+4,Security,0
+5,Late-arriving aircraft,0.0368702
+5,"Airline (crew, maintenance, …)",0.637103
+5,"National air system (ATC, volume)",0.239102
+5,Extreme weather,0.0840953
+5,Security,0.00282932
+6,Late-arriving aircraft,0.0470347
+6,"Airline (crew, maintenance, …)",0.579879
+6,"National air system (ATC, volume)",0.28718
+6,Extreme weather,0.0833229
+6,Security,0.00258365
+7,Late-arriving aircraft,0.102023
+7,"Airline (crew, maintenance, …)",0.517761
+7,"National air system (ATC, volume)",0.302572
+7,Extreme weather,0.0753556
+7,Security,0.00228728
+8,Late-arriving aircraft,0.172644
+8,"Airline (crew, maintenance, …)",0.471367
+8,"National air system (ATC, volume)",0.291983
+8,Extreme weather,0.0623251
+8,Security,0.00168071
+9,Late-arriving aircraft,0.285739
+9,"Airline (crew, maintenance, …)",0.396942
+9,"National air system (ATC, volume)",0.266572
+9,Extreme weather,0.0494741
+9,Security,0.00127214
+10,Late-arriving aircraft,0.371257
+10,"Airline (crew, maintenance, …)",0.335365
+10,"National air system (ATC, volume)",0.252018
+10,Extreme weather,0.0402224
+10,Security,0.00113732
+11,Late-arriving aircraft,0.391953
+11,"Airline (crew, maintenance, …)",0.323721
+11,"National air system (ATC, volume)",0.244359
+11,Extreme weather,0.0388141
+11,Security,0.00115201
+12,Late-arriving aircraft,0.422007
+12,"Airline (crew, maintenance, …)",0.308238
+12,"National air system (ATC, volume)",0.228589
+12,Extreme weather,0.0401878
+12,Security,0.0009778
+13,Late-arriving aircraft,0.421655
+13,"Airline (crew, maintenance, …)",0.302066
+13,"National air system (ATC, volume)",0.233146
+13,Extreme weather,0.0421887
+13,Security,0.000944328
+14,Late-arriving aircraft,0.432972
+14,"Airline (crew, maintenance, …)",0.28836
+14,"National air system (ATC, volume)",0.236398
+14,Extreme weather,0.0413825
+14,Security,0.000887694
+15,Late-arriving aircraft,0.434937
+15,"Airline (crew, maintenance, …)",0.283292
+15,"National air system (ATC, volume)",0.233308
+15,Extreme weather,0.0476543
+15,Security,0.000809275
+16,Late-arriving aircraft,0.447728
+16,"Airline (crew, maintenance, …)",0.272272
+16,"National air system (ATC, volume)",0.230059
+16,Extreme weather,0.048684
+16,Security,0.00125621
+17,Late-arriving aircraft,0.463756
+17,"Airline (crew, maintenance, …)",0.254288
+17,"National air system (ATC, volume)",0.234872
+17,Extreme weather,0.0459416
+17,Security,0.00114312
+18,Late-arriving aircraft,0.491231
+18,"Airline (crew, maintenance, …)",0.242998
+18,"National air system (ATC, volume)",0.213851
+18,Extreme weather,0.0507905
+18,Security,0.0011304
+19,Late-arriving aircraft,0.497924
+19,"Airline (crew, maintenance, …)",0.253317
+19,"National air system (ATC, volume)",0.199641
+19,Extreme weather,0.0479457
+19,Security,0.00117191
+20,Late-arriving aircraft,0.507466
+20,"Airline (crew, maintenance, …)",0.275471
+20,"National air system (ATC, volume)",0.165073
+20,Extreme weather,0.0503792
+20,Security,0.00161036
+21,Late-arriving aircraft,0.503353
+21,"Airline (crew, maintenance, …)",0.299391
+21,"National air system (ATC, volume)",0.145943
+21,Extreme weather,0.0498074
+21,Security,0.00150592
+22,Late-arriving aircraft,0.474602
+22,"Airline (crew, maintenance, …)",0.346231
+22,"National air system (ATC, volume)",0.128452
+22,Extreme weather,0.0491735
+22,Security,0.00154047
+23,Late-arriving aircraft,0.413001
+23,"Airline (crew, maintenance, …)",0.380493
+23,"National air system (ATC, volume)",0.170065
+23,Extreme weather,0.0352485
+23,Security,0.001193

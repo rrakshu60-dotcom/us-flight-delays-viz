@@ -1,0 +1,126 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "6f8e2f09c05ed44838c1",
+  "position": {
+    "x": 16,
+    "y": 16,
+    "z": 1000,
+    "width": 760,
+    "height": 688,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "by_airport"
+                    }
+                  },
+                  "Property": "code"
+                }
+              },
+              "queryRef": "by_airport.code",
+              "nativeQueryRef": "code"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Airport Longitude"
+                }
+              },
+              "queryRef": "_Measures.Airport Longitude",
+              "nativeQueryRef": "Airport Longitude"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Airport Latitude"
+                }
+              },
+              "queryRef": "_Measures.Airport Latitude",
+              "nativeQueryRef": "Airport Latitude"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Airport Flights"
+                }
+              },
+              "queryRef": "_Measures.Airport Flights",
+              "nativeQueryRef": "Airport Flights"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Airports positioned by coordinates (bubble = flights)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bubble chart of airports by longitude and latitude, sized by flights'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "bb7358d221c38ce71925",
+  "position": {
+    "x": 16,
+    "y": 364,
+    "z": 2000,
+    "width": 1248,
+    "height": 340,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "by_weekday_hour"
+                    }
+                  },
+                  "Property": "weekday"
+                }
+              },
+              "queryRef": "by_weekday_hour.weekday",
+              "nativeQueryRef": "weekday"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Not On-time Rate (weekday x hour)"
+                }
+              },
+              "queryRef": "_Measures.Not On-time Rate (weekday x hour)",
+              "nativeQueryRef": "Not On-time Rate (weekday x hour)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Share of flights not on time, by weekday'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Column chart of the not-on-time share by weekday'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

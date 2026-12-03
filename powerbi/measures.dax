@@ -1,24 +1,40 @@
 // Power BI version of the story's KPIs over the same tidy extracts (tableau/data/*.csv).
 // Every rate is SUM(numerator)/SUM(denominator), so it re-aggregates correctly at any level.
+// Read by powerbi/build_pbip.py: 'Name =' starts a measure, '// Format:' sets its format string,
+// '// -- Folder:' sets its display folder.
+
+// -- Folder: KPIs --------------------------------------------------------------
 
 On-time Rate = DIVIDE ( SUM ( by_carrier_month[on_time] ), SUM ( by_carrier_month[flights] ) )
-Cancel Rate  = DIVIDE ( SUM ( by_carrier_month[cancelled] ), SUM ( by_carrier_month[flights] ) )
-Flights      = SUM ( by_carrier_month[flights] )
+// Format: 0.0%
+
+Cancel Rate = DIVIDE ( SUM ( by_carrier_month[cancelled] ), SUM ( by_carrier_month[flights] ) )
+// Format: 0.0%
+
+Flights = SUM ( by_carrier_month[flights] )
+// Format: #,0
 
 Network On-time Rate =
 CALCULATE ( [On-time Rate], REMOVEFILTERS ( by_carrier_month[carrier_name] ) )
+// Format: 0.0%
 
 Gap vs Network (pp) = ( [On-time Rate] - [Network On-time Rate] ) * 100
+// Format: +0.0;-0.0;0.0
 
 Wilson Low =
 VAR n = [Flights]  VAR p = [On-time Rate]  VAR z = 1.959964
 RETURN DIVIDE ( p + z ^ 2 / ( 2 * n ) - z * SQRT ( p * ( 1 - p ) / n + z ^ 2 / ( 4 * n ^ 2 ) ), 1 + z ^ 2 / n )
+// Format: 0.0%
 
 Wilson High =
 VAR n = [Flights]  VAR p = [On-time Rate]  VAR z = 1.959964
 RETURN DIVIDE ( p + z ^ 2 / ( 2 * n ) + z * SQRT ( p * ( 1 - p ) / n + z ^ 2 / ( 4 * n ^ 2 ) ), 1 + z ^ 2 / n )
+// Format: 0.0%
 
-// AirlinePicker = DISTINCT ( by_carrier_month[carrier_name] )   -- disconnected table used as the slicer
+// -- Folder: Highlight ---------------------------------------------------------
+
+// AirlinePicker = SELECTCOLUMNS ( DISTINCT ( by_carrier_month[carrier_name] ), "carrier_name", by_carrier_month[carrier_name] )
+//   -- disconnected table used as the slicer (created by build_pbip.py)
 Highlight Colour =
 VAR sel = SELECTEDVALUE ( AirlinePicker[carrier_name] )
 RETURN IF ( ISBLANK ( sel ) || SELECTEDVALUE ( by_carrier_month[carrier_name] ) = sel, "#257DE0", "#C4C4C4" )
@@ -26,3 +42,38 @@ RETURN IF ( ISBLANK ( sel ) || SELECTEDVALUE ( by_carrier_month[carrier_name] ) 
 Worst Month Label =
 VAR t = ADDCOLUMNS ( VALUES ( by_carrier_month[month] ), "@r", [On-time Rate] )
 RETURN FORMAT ( DATE ( 2000, MINX ( TOPN ( 1, t, [@r], ASC ), by_carrier_month[month] ), 1 ), "MMMM" )
+
+// -- Folder: Time of day -------------------------------------------------------
+
+On-time Rate by Hour = DIVIDE ( SUM ( by_carrier_hour[on_time] ), SUM ( by_carrier_hour[flights] ) )
+// Format: 0.0%
+
+Not On-time Rate (weekday x hour) = 1 - DIVIDE ( SUM ( by_weekday_hour[on_time] ), SUM ( by_weekday_hour[flights] ) )
+// Format: 0.0%
+
+// -- Folder: Causes ------------------------------------------------------------
+
+Share of Delay Minutes = SUM ( by_cause[share] )
+// Format: 0.0%
+
+Delay Minutes per Flight = SUM ( by_carrier_cause[minutes_per_flight] )
+// Format: 0.0
+
+Cancellations = SUM ( cancellations_by_month_reason[cancellations] )
+// Format: #,0
+
+// -- Folder: Airports ----------------------------------------------------------
+
+Airport Flights = SUM ( by_airport[flights] )
+// Format: #,0
+
+Departure Delayed Rate =
+// flight-weighted, so it stays correct when several airports are in context
+DIVIDE ( SUMX ( by_airport, by_airport[dep_delayed_rate] * by_airport[flights] ), SUM ( by_airport[flights] ) )
+// Format: 0.0%
+
+Airport Latitude = AVERAGE ( by_airport[lat] )
+// Format: 0.00
+
+Airport Longitude = AVERAGE ( by_airport[lon] )
+// Format: 0.00

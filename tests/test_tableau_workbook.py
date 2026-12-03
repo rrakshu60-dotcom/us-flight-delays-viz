@@ -1,0 +1,113 @@
+"""Consistency checks for the generated Tableau workbook (tableau/FlightDelays.twbx).
+
+The XML is also validated against Tableau's official TWB schema (tableau/README.md). These tests cover what an
+XSD cannot: field references, calculated-field inputs, sheet references, packaged data, and that the
+re-aggregatable formulas reproduce the pipeline's KPIs.
+"""
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+TAB = ROOT / "tableau"
+
+
+@pytest.fixture(scope="module")
+def wb():
+    subprocess.run([sys.executable, str(TAB / "build_workbook.py")], check=True, capture_output=True)
+    return ET.parse(TAB / "FlightDelays.twb").getroot()
+
+
+def _sources(wb):
+    out = {}
+    for ds in wb.find("datasources"):
+        cols = {c.get("name") for c in ds.findall("column")}
+        rel = ds.find("connection/relation")
+        out[ds.get("name")] = {"cols": cols, "rel": rel, "conn": ds.find("connection/named-connections/named-connection/connection")}
+    return out
+
+
+def test_every_shelf_and_encoding_reference_resolves(wb):
+    sources = _sources(wb)
+    problems = []
+    for ws in wb.find("worksheets"):
+        view = ws.find("table/view")
+        declared = {}
+        for dep in view.findall("datasource-dependencies"):
+            ds = dep.get("datasource")
+            cols = {c.get("name") for c in dep.findall("column")}
+            insts = {i.get("name"): i.get("column") for i in dep.findall("column-instance")}
+            for name, col in insts.items():
+                if col not in cols or col not in sources[ds]["cols"]:
+                    problems.append((ws.get("name"), "instance without column", name))
+            declared[ds] = insts
+        texts = [ws.findtext("table/rows") or "", ws.findtext("table/cols") or ""]
+        texts += [e.get("column") for e in ws.findall("table/panes/pane/encodings/*")]
+        texts += [s.get(a) for s in view.findall("computed-sort") for a in ("column", "using")]
+        for t in texts:
+            for ds, inst in re.findall(r"\[([^\]]+)\]\.(\[[^\]]+\])", t):
+                if inst not in declared.get(ds, {}):
+                    problems.append((ws.get("name"), "unresolved", f"[{ds}].{inst}"))
+    assert not problems, problems
+
+
+def test_calculated_fields_only_use_existing_columns(wb):
+    sources = _sources(wb)
+    params = sources["Parameters"]["cols"]
+    for name, s in sources.items():
+        if name == "Parameters":
+            continue
+        for col in wb.find("datasources").find(f"datasource[@name='{name}']").findall("column"):
+            calc = col.find("calculation")
+            if calc is None:
+                continue
+            f = re.sub(r"'[^']*'|\"[^\"]*\"", "", calc.get("formula"))
+            for p in re.findall(r"\[Parameters\]\.(\[[^\]]+\])", f):
+                assert p in params, (name, p)
+            f = re.sub(r"\[Parameters\]\.\[[^\]]+\]", "", f)
+            for ref in re.findall(r"\[[^\]]+\]", f):
+                assert ref in s["cols"], (col.get("caption"), ref)
+
+
+def test_dashboards_story_and_windows_reference_real_sheets(wb):
+    sheets = {w.get("name") for w in wb.find("worksheets")}
+    boards = {d.get("name") for d in wb.find("dashboards")}
+    for z in wb.iter("zone"):
+        if z.get("name"):
+            assert z.get("name") in sheets
+    for sp in wb.iter("story-point"):
+        assert sp.get("captured-sheet") in sheets | boards
+    for w in wb.find("windows"):
+        assert w.get("name") in sheets | boards
+        for vp in w.iter("viewpoint"):
+            assert vp.get("name") in sheets
+
+
+def test_packaged_data_matches_connections(wb):
+    sources = _sources(wb)
+    with zipfile.ZipFile(TAB / "FlightDelays.twbx") as z:
+        names = set(z.namelist())
+        for name, s in sources.items():
+            if s["conn"] is None:
+                continue
+            path = f"{s['conn'].get('directory')}/{s['conn'].get('filename')}"
+            assert path in names
+            header = z.read(path).decode("utf-8").splitlines()[0].split(",")
+            assert header == [c.get("name") for c in s["rel"].find("columns")]
+
+
+def test_reaggregated_rates_reproduce_pipeline_kpis():
+    """[On-time rate] = SUM(on_time)/SUM(flights) on any extract must equal the network KPI."""
+    kpi = pd.read_csv(TAB / "data/kpis.csv").iloc[0]
+    for f in ["by_carrier.csv", "by_carrier_hour.csv", "by_carrier_month.csv", "by_weekday_hour.csv"]:
+        d = pd.read_csv(TAB / "data" / f)
+        assert d["on_time"].sum() / d["flights"].sum() == pytest.approx(kpi["on_time_rate"], abs=1e-4), f
+        assert d["cancelled"].sum() / d["flights"].sum() == pytest.approx(kpi["cancel_rate"], abs=1e-4), f
+    cause = pd.read_csv(TAB / "data/by_hour_cause.csv")
+    assert cause.groupby("dep_hour")["share"].sum().round(6).between(0.999, 1.001).all()

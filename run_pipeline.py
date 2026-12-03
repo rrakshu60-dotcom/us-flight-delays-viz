@@ -21,6 +21,9 @@ def publish(t, cfg):
     story.build(t, n, cfg, cfg.root / "story" / "index.html")
     makeovers.build(t, cfg, [cfg.root / "story" / "img", cfg.root / "reports" / "makeovers"])
     print("story ->", cfg.root / "story" / "index.html")
+    # BI files are regenerated from the same extracts, so they never drift from the story
+    for script in ("tableau/build_workbook.py", "powerbi/build_pbip.py"):
+        subprocess.run([sys.executable, str(cfg.root / script)], check=True)
 
 
 def main():
