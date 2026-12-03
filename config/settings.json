@@ -1,0 +1,148 @@
+{
+  "source": {
+    "kaggle_dataset": "usdot/flight-delays",
+    "kaggle_files": [
+      "flights.csv",
+      "airlines.csv",
+      "airports.csv"
+    ],
+    "raw_dir": "data/raw",
+    "flights_file": "flights.csv",
+    "carriers_file": "airlines.csv",
+    "airports_file": "airports.csv",
+    "chunksize": 1000000
+  },
+  "columns": {
+    "year": "YEAR",
+    "month": "MONTH",
+    "day": "DAY",
+    "day_of_week": "DAY_OF_WEEK",
+    "carrier": "AIRLINE",
+    "flight_number": "FLIGHT_NUMBER",
+    "tail_number": "TAIL_NUMBER",
+    "origin": "ORIGIN_AIRPORT",
+    "dest": "DESTINATION_AIRPORT",
+    "sched_dep": "SCHEDULED_DEPARTURE",
+    "dep_delay": "DEPARTURE_DELAY",
+    "taxi_out": "TAXI_OUT",
+    "sched_arr": "SCHEDULED_ARRIVAL",
+    "arr_delay": "ARRIVAL_DELAY",
+    "distance": "DISTANCE",
+    "diverted": "DIVERTED",
+    "cancelled": "CANCELLED",
+    "cancel_reason": "CANCELLATION_REASON",
+    "delay_air_system": "AIR_SYSTEM_DELAY",
+    "delay_security": "SECURITY_DELAY",
+    "delay_carrier": "AIRLINE_DELAY",
+    "delay_late_aircraft": "LATE_AIRCRAFT_DELAY",
+    "delay_weather": "WEATHER_DELAY"
+  },
+  "required": [
+    "year",
+    "month",
+    "day",
+    "carrier",
+    "origin",
+    "dest",
+    "sched_dep",
+    "arr_delay",
+    "cancelled"
+  ],
+  "lookup_columns": {
+    "carriers": {
+      "code": "IATA_CODE",
+      "name": "AIRLINE"
+    },
+    "airports": {
+      "code": "IATA_CODE",
+      "name": "AIRPORT",
+      "city": "CITY",
+      "state": "STATE",
+      "lat": "LATITUDE",
+      "lon": "LONGITUDE"
+    }
+  },
+  "time_format": "HHMM",
+  "delay_threshold_minutes": 15,
+  "delay_cause_labels": {
+    "delay_late_aircraft": "Late-arriving aircraft",
+    "delay_carrier": "Airline (crew, maintenance, \u2026)",
+    "delay_air_system": "National air system (ATC, volume)",
+    "delay_weather": "Extreme weather",
+    "delay_security": "Security"
+  },
+  "cancel_reason_labels": {
+    "A": "Airline",
+    "B": "Weather",
+    "C": "National air system",
+    "D": "Security"
+  },
+  "weekday_labels": {
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat",
+    "7": "Sun"
+  },
+  "airport_code": {
+    "valid_pattern": "^[A-Z]{3}$",
+    "repair_month_if_invalid_share_above": 0.5,
+    "crosswalk_keys": [
+      "carrier",
+      "flight_number",
+      "sched_dep"
+    ],
+    "crosswalk_min_vote_share": 0.8,
+    "reference_window_months": 1
+  },
+  "ranking": {
+    "min_flights_airport": 10000,
+    "min_flights_route": 2000,
+    "top_n_airports": 30,
+    "top_n_routes": 15
+  },
+  "sample_fraction": 0.01,
+  "random_seed": 42,
+  "story": {
+    "min_hour_share_of_peak": 0.05,
+    "min_heatmap_cell_flights": 500,
+    "plotly_cdn": "https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js",
+    "cause_colors": {
+      "delay_late_aircraft": "#257de0",
+      "delay_carrier": "#f47230",
+      "delay_air_system": "#00b894",
+      "delay_weather": "#f2a600",
+      "delay_security": "#9c9c9c"
+    },
+    "cancel_reason_colors": {
+      "Airline": "#f47230",
+      "Weather": "#f2a600",
+      "National air system": "#00b894",
+      "Security": "#9c9c9c"
+    },
+    "cause_colors_dark": {
+      "delay_late_aircraft": "#338ced",
+      "delay_carrier": "#e76624",
+      "delay_air_system": "#00a888",
+      "delay_weather": "#d28e05",
+      "delay_security": "#7a7a7a"
+    },
+    "cancel_reason_colors_dark": {
+      "Airline": "#e76624",
+      "Weather": "#d28e05",
+      "National air system": "#00a888",
+      "Security": "#7a7a7a"
+    }
+  },
+  "distribution_edges_minutes": [
+    -15,
+    0,
+    30,
+    60,
+    120,
+    180
+  ],
+  "long_delay_minutes": 60
+}

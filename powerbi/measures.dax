@@ -1,0 +1,28 @@
+// Power BI version of the story's KPIs over the same tidy extracts (tableau/data/*.csv).
+// Every rate is SUM(numerator)/SUM(denominator), so it re-aggregates correctly at any level.
+
+On-time Rate = DIVIDE ( SUM ( by_carrier_month[on_time] ), SUM ( by_carrier_month[flights] ) )
+Cancel Rate  = DIVIDE ( SUM ( by_carrier_month[cancelled] ), SUM ( by_carrier_month[flights] ) )
+Flights      = SUM ( by_carrier_month[flights] )
+
+Network On-time Rate =
+CALCULATE ( [On-time Rate], REMOVEFILTERS ( by_carrier_month[carrier_name] ) )
+
+Gap vs Network (pp) = ( [On-time Rate] - [Network On-time Rate] ) * 100
+
+Wilson Low =
+VAR n = [Flights]  VAR p = [On-time Rate]  VAR z = 1.959964
+RETURN DIVIDE ( p + z ^ 2 / ( 2 * n ) - z * SQRT ( p * ( 1 - p ) / n + z ^ 2 / ( 4 * n ^ 2 ) ), 1 + z ^ 2 / n )
+
+Wilson High =
+VAR n = [Flights]  VAR p = [On-time Rate]  VAR z = 1.959964
+RETURN DIVIDE ( p + z ^ 2 / ( 2 * n ) + z * SQRT ( p * ( 1 - p ) / n + z ^ 2 / ( 4 * n ^ 2 ) ), 1 + z ^ 2 / n )
+
+// AirlinePicker = DISTINCT ( by_carrier_month[carrier_name] )   -- disconnected table used as the slicer
+Highlight Colour =
+VAR sel = SELECTEDVALUE ( AirlinePicker[carrier_name] )
+RETURN IF ( ISBLANK ( sel ) || SELECTEDVALUE ( by_carrier_month[carrier_name] ) = sel, "#257DE0", "#C4C4C4" )
+
+Worst Month Label =
+VAR t = ADDCOLUMNS ( VALUES ( by_carrier_month[month] ), "@r", [On-time Rate] )
+RETURN FORMAT ( DATE ( 2000, MINX ( TOPN ( 1, t, [@r], ASC ), by_carrier_month[month] ), 1 ), "MMMM" )

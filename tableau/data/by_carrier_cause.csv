@@ -1,0 +1,71 @@
+carrier,cause,minutes_per_flight,carrier_name
+AA,Late-arriving aircraft,3.90271,American Airlines Inc.
+AS,Late-arriving aircraft,2.21084,Alaska Airlines Inc.
+B6,Late-arriving aircraft,5.30802,JetBlue Airways
+DL,Late-arriving aircraft,2.43883,Delta Air Lines Inc.
+EV,Late-arriving aircraft,4.5963,Atlantic Southeast Airlines
+F9,Late-arriving aircraft,6.98004,Frontier Airlines Inc.
+HA,Late-arriving aircraft,1.66115,Hawaiian Airlines Inc.
+MQ,Late-arriving aircraft,4.80964,American Eagle Airlines Inc.
+NK,Late-arriving aircraft,5.97396,Spirit Air Lines
+OO,Late-arriving aircraft,4.87579,Skywest Airlines Inc.
+UA,Late-arriving aircraft,5.2834,United Air Lines Inc.
+US,Late-arriving aircraft,2.63221,US Airways Inc.
+VX,Late-arriving aircraft,4.12757,Virgin America
+WN,Late-arriving aircraft,5.00339,Southwest Airlines Co.
+AA,"Airline (crew, maintenance, …)",3.79346,American Airlines Inc.
+AS,"Airline (crew, maintenance, …)",2.01381,Alaska Airlines Inc.
+B6,"Airline (crew, maintenance, …)",4.02196,JetBlue Airways
+DL,"Airline (crew, maintenance, …)",3.09125,Delta Air Lines Inc.
+EV,"Airline (crew, maintenance, …)",4.13299,Atlantic Southeast Airlines
+F9,"Airline (crew, maintenance, …)",3.81952,Frontier Airlines Inc.
+HA,"Airline (crew, maintenance, …)",2.57528,Hawaiian Airlines Inc.
+MQ,"Airline (crew, maintenance, …)",3.58085,American Eagle Airlines Inc.
+NK,"Airline (crew, maintenance, …)",4.01362,Spirit Air Lines
+OO,"Airline (crew, maintenance, …)",3.4736,Skywest Airlines Inc.
+UA,"Airline (crew, maintenance, …)",4.29361,United Air Lines Inc.
+US,"Airline (crew, maintenance, …)",3.20218,US Airways Inc.
+VX,"Airline (crew, maintenance, …)",2.11153,Virgin America
+WN,"Airline (crew, maintenance, …)",3.0363,Southwest Airlines Co.
+AA,"National air system (ATC, volume)",2.42507,American Airlines Inc.
+AS,"National air system (ATC, volume)",1.74749,Alaska Airlines Inc.
+B6,"National air system (ATC, volume)",3.71267,JetBlue Airways
+DL,"National air system (ATC, volume)",2.03154,Delta Air Lines Inc.
+EV,"National air system (ATC, volume)",2.95098,Atlantic Southeast Airlines
+F9,"National air system (ATC, volume)",6.39872,Frontier Airlines Inc.
+HA,"National air system (ATC, volume)",0.0818256,Hawaiian Airlines Inc.
+MQ,"National air system (ATC, volume)",3.15911,American Eagle Airlines Inc.
+NK,"National air system (ATC, volume)",8.02037,Spirit Air Lines
+OO,"National air system (ATC, volume)",2.2673,Skywest Airlines Inc.
+UA,"National air system (ATC, volume)",2.92865,United Air Lines Inc.
+US,"National air system (ATC, volume)",3.02928,US Airways Inc.
+VX,"National air system (ATC, volume)",3.87393,Virgin America
+WN,"National air system (ATC, volume)",1.32281,Southwest Airlines Co.
+AA,Extreme weather,0.643843,American Airlines Inc.
+AS,Extreme weather,0.225086,Alaska Airlines Inc.
+B6,Extreme weather,0.433518,JetBlue Airways
+DL,Extreme weather,0.688337,Delta Air Lines Inc.
+EV,Extreme weather,0.296014,Atlantic Southeast Airlines
+F9,Extreme weather,0.237967,Frontier Airlines Inc.
+HA,Extreme weather,0.149845,Hawaiian Airlines Inc.
+MQ,Extreme weather,1.36545,American Eagle Airlines Inc.
+NK,Extreme weather,0.375604,Spirit Air Lines
+OO,Extreme weather,0.425467,Skywest Airlines Inc.
+UA,Extreme weather,0.630269,United Air Lines Inc.
+US,Extreme weather,0.355066,US Airways Inc.
+VX,Extreme weather,0.569665,Virgin America
+WN,Extreme weather,0.432196,Southwest Airlines Co.
+AA,Security,0.0222567,American Airlines Inc.
+AS,Security,0.033764,Alaska Airlines Inc.
+B6,Security,0.0427526,JetBlue Airways
+DL,Security,0.00446408,Delta Air Lines Inc.
+EV,Security,0,Atlantic Southeast Airlines
+F9,Security,0,Frontier Airlines Inc.
+HA,Security,0.0052575,Hawaiian Airlines Inc.
+MQ,Security,0.0239248,American Eagle Airlines Inc.
+NK,Security,0.0438494,Spirit Air Lines
+OO,Security,0.0168198,Skywest Airlines Inc.
+UA,Security,0.00253043,United Air Lines Inc.
+US,Security,0.0310143,US Airways Inc.
+VX,Security,0.0294978,Virgin America
+WN,Security,0.00942105,Southwest Airlines Co.

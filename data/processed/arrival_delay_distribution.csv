@@ -1,0 +1,9 @@
+bucket,lower_edge,flights,share,late_minutes,is_late,is_early
+early 15+,-inf,1098212,0.192196,0,False,True
+early 0-15,-15,2402687,0.420491,0,False,True
+0-15,0,1149670,0.201202,6.4515e+06,False,False
+15-30,15,412835,0.0722496,8.66066e+06,True,False
+30-60,30,325013,0.05688,1.36312e+07,True,False
+60-120,60,209335,0.0366354,1.74492e+07,True,False
+120-180,120,68395,0.0119697,9.88308e+06,True,False
+inf+,180,47861,0.00837608,1.30278e+07,True,False

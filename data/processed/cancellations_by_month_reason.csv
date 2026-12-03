@@ -1,0 +1,44 @@
+month,cancel_reason_label,cancellations
+1,Airline,2874
+1,National air system,2087
+1,Security,1
+1,Weather,7020
+2,Airline,2815
+2,National air system,2254
+2,Security,1
+2,Weather,15447
+3,Airline,2494
+3,National air system,1639
+3,Security,5
+3,Weather,6864
+4,Airline,1796
+4,National air system,935
+4,Weather,1789
+5,Airline,2007
+5,National air system,906
+5,Security,1
+5,Weather,2780
+6,Airline,3619
+6,National air system,2176
+6,Weather,3325
+7,Airline,2588
+7,National air system,1335
+7,Security,1
+7,Weather,882
+8,Airline,2364
+8,National air system,1376
+8,Security,2
+8,Weather,1310
+9,Airline,1088
+9,National air system,482
+9,Weather,505
+10,Airline,953
+10,National air system,524
+10,Weather,977
+11,Airline,1085
+11,National air system,1164
+11,Security,11
+11,Weather,2339
+12,Airline,1579
+12,National air system,871
+12,Weather,5613

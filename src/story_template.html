@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Flights Run Late</title>
+<meta name="description" content="Interactive data story on US domestic flight delays, generated from the BTS on-time dataset.">
+<script src="__PLOTLY_CDN__"></script>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f7f9; --text: #191919; --muted: #666666; --grid: #e7e7e7; --border: #dcdfe4;
+    --accent: #257de0; --grey: #b4b4b4; --focus: #f2a600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --surface: #191919; --surface-2: #1f2228; --text: #ececec; --muted: #a3a3a3; --grid: #2e3238; --border: #353a42; --accent: #338ced; --grey: #5d6168; }
+  }
+  :root[data-theme="dark"] { --surface: #191919; --surface-2: #1f2228; --text: #ececec; --muted: #a3a3a3; --grid: #2e3238; --border: #353a42; --accent: #338ced; --grey: #5d6168; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 16px 80px; }
+  header h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); max-width: 72ch; margin: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 28px 0 8px; }
+  .tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile .v { font-size: 1.9rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tile .l { color: var(--muted); font-size: .88rem; }
+  section { margin-top: 56px; }
+  h2 { font-size: 1.45rem; margin: 0 0 6px; }
+  p.lede { max-width: 72ch; margin: 6px 0 14px; }
+  .controls { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border);
+              display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 0; margin-top: 24px; }
+  .controls label { font-weight: 600; font-size: .92rem; }
+  select { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+  select:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  figure { margin: 12px 0 0; }
+  .chart { width: 100%; height: 360px; }
+  .chart.tall { height: 520px; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: 4px; max-width: 72ch; }
+  details { margin-top: 6px; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--accent); }
+  .tablewrap { overflow-x: auto; max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 4px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--surface-2); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } .chart.tall { height: 620px; } }
+  .makeover { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  .makeover img { width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .makeover h3 { font-size: 1rem; margin: 0 0 4px; }
+  @media (max-width: 760px) { .makeover { grid-template-columns: 1fr; } }
+  footer { margin-top: 64px; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--border); padding-top: 16px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Why flights run late, and when to fly</h1>
+    <p class="sub" id="subtitle"></p>
+    <div class="tiles" id="tiles" role="list"></div>
+    <p class="lede" id="kpi_lede"></p>
+  </header>
+
+  <div class="controls">
+    <label for="airline">Airline</label>
+    <select id="airline" aria-describedby="airline-help"><option value="">All airlines</option></select>
+    <span id="airline-help" class="sub" style="font-size:.88rem">Filters the time-of-day, month and airline charts.</span>
+  </div>
+
+  <section id="s-hour" aria-labelledby="h-hour">
+    <h2 id="h-hour">1 · <span id="title_hour"></span></h2>
+    <p class="lede" id="hour"></p>
+    <div class="two">
+      <figure><div id="c-hour" class="chart" role="img" aria-labelledby="cap-hour"></div>
+        <figcaption id="cap-hour"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-hour"></div></details></figure>
+      <figure><div id="c-cascade" class="chart" role="img" aria-labelledby="cap-cascade"></div>
+        <figcaption id="cap-cascade"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-cascade"></div></details></figure>
+    </div>
+    <p class="lede" id="cascade"></p>
+    <p class="lede"><strong id="advice"></strong></p>
+  </section>
+
+  <section id="s-heat" aria-labelledby="h-heat">
+    <h2 id="h-heat">2 · The best and worst times to depart</h2>
+    <p class="lede" id="heatmap"></p>
+    <figure><div id="c-heat" class="chart" role="img" aria-labelledby="cap-heat"></div>
+      <figcaption id="cap-heat"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-heat"></div></details></figure>
+  </section>
+
+  <section id="s-carriers" aria-labelledby="h-carriers">
+    <h2 id="h-carriers">3 · <span id="title_carriers"></span></h2>
+    <p class="lede" id="carriers"></p>
+    <figure><div id="c-carriers" class="chart tall" role="img" aria-labelledby="cap-carriers"></div>
+      <figcaption id="cap-carriers"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-carriers"></div></details></figure>
+  </section>
+
+  <section id="s-causes" aria-labelledby="h-causes">
+    <h2 id="h-causes">4 · <span id="title_causes"></span></h2>
+    <p class="lede" id="causes"></p>
+    <figure><div id="c-causes" class="chart" style="height:260px" role="img" aria-labelledby="cap-causes"></div>
+      <figcaption id="cap-causes"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-causes"></div></details></figure>
+    <figure><div id="c-carrier-cause" class="chart tall" role="img" aria-labelledby="cap-carrier-cause"></div>
+      <figcaption id="cap-carrier-cause"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-carrier-cause"></div></details></figure>
+  </section>
+
+  <section id="s-season" aria-labelledby="h-season">
+    <h2 id="h-season">5 · <span id="title_season"></span></h2>
+    <p class="lede" id="season"></p>
+    <div class="two">
+      <figure><div id="c-month" class="chart" role="img" aria-labelledby="cap-month"></div>
+        <figcaption id="cap-month"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-month"></div></details></figure>
+      <figure><div id="c-cancel" class="chart" role="img" aria-labelledby="cap-cancel"></div>
+        <figcaption id="cap-cancel"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-cancel"></div></details></figure>
+    </div>
+  </section>
+
+  <section id="s-airports" aria-labelledby="h-airports">
+    <h2 id="h-airports">6 · Airports</h2>
+    <p class="lede" id="airports"></p>
+    <figure><div id="c-airports" class="chart tall" role="img" aria-labelledby="cap-airports"></div>
+      <figcaption id="cap-airports"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-airports"></div></details></figure>
+  </section>
+
+  <section id="s-dist" aria-labelledby="h-dist">
+    <h2 id="h-dist">7 · The long tail</h2>
+    <p class="lede" id="distribution"></p>
+    <figure><div id="c-dist" class="chart" role="img" aria-labelledby="cap-dist"></div>
+      <figcaption id="cap-dist"></figcaption><details><summary>Data table</summary><div class="tablewrap" id="t-dist"></div></details></figure>
+  </section>
+
+  <section id="s-makeover" aria-labelledby="h-makeover">
+    <h2 id="h-makeover">8 · Chart makeovers</h2>
+    <p class="lede">Three common chart mistakes, redrawn from the same numbers. Rationale in <code>docs/makeovers.md</code>.</p>
+    <div class="makeover">
+      <div><h3>Before: pie of delay causes</h3><img src="img/makeover_1_before.png" alt="Before: a pie chart of delay causes with similar-sized wedges that are hard to compare."></div>
+      <div><h3>After: sorted bars, direct labels</h3><img src="img/makeover_1_after.png" alt="After: horizontal bars sorted by share of delay minutes, labelled with percentages."></div>
+      <div><h3>Before: dual-axis flights vs on-time</h3><img src="img/makeover_2_before.png" alt="Before: monthly flights as bars and on-time rate as a line on a second axis, implying a false relationship."></div>
+      <div><h3>After: aligned small multiples</h3><img src="img/makeover_2_after.png" alt="After: two aligned charts sharing the month axis, each with its own honest scale."></div>
+      <div><h3>Before: rainbow heatmap</h3><img src="img/makeover_3_before.png" alt="Before: weekday by hour heatmap in a rainbow colour map that creates false boundaries."></div>
+      <div><h3>After: single-hue sequential scale</h3><img src="img/makeover_3_after.png" alt="After: the same heatmap in a single-hue scale where darker means more delays."></div>
+    </div>
+  </section>
+
+  <footer>
+    <p id="source"></p>
+    <p>Accessibility: colour-blind-safe palette checked with a CVD validator; every chart has a text summary and a data table;
+      controls are keyboard-reachable; colours follow the entity (an airline or cause keeps its colour on every chart); the page follows your light/dark setting.</p>
+  </footer>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script id="narrative" type="application/json">__NARRATIVE__</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const N = JSON.parse(document.getElementById('narrative').textContent);
+  const S = D.settings;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const pct = (v, d = 0) => (v == null || isNaN(v)) ? '—' : (v * 100).toFixed(d) + '%';
+  const num = v => Math.round(v).toLocaleString('en-US');
+  const hh = h => String(h).padStart(2, '0') + ':00';
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // ---- narrative ----
+  for (const [k, v] of Object.entries(N)) { const el = document.getElementById(k); if (el) el.textContent = v; }
+  document.getElementById('source').textContent =
+    `Source: Kaggle "${S.source}" (US DOT Bureau of Transportation Statistics). Built by an automated pipeline; on time = arrival delay < ${S.threshold} min.`;
+
+  // ---- KPI tiles ----
+  const K = D.kpis;
+  const tiles = [[pct(K.on_time_rate), 'flights on time'], [num(K.flights), 'flights analysed'],
+                 [Math.round(K.avg_delay_when_delayed) + ' min', 'average delay when late'], [pct(K.cancel_rate, 1), 'flights cancelled']];
+  document.getElementById('tiles').innerHTML = tiles.map(([v, l]) => `<div class="tile" role="listitem"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  // ---- helpers ----
+  function table(id, rows, cols) {
+    const h = '<table><thead><tr>' + cols.map(c => `<th scope="col">${c[0]}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + cols.map(c => `<td>${c[2] ? c[2](r[c[1]], r) : r[c[1]]}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+    document.getElementById(id).innerHTML = h;
+  }
+  function layout(extra = {}) {
+    const base = {
+      paper_bgcolor: css('--surface'), plot_bgcolor: css('--surface'), font: { family: 'system-ui, sans-serif', color: css('--text'), size: 12 },
+      margin: { l: 56, r: 16, t: 36, b: 44 }, hoverlabel: { bgcolor: css('--surface-2'), bordercolor: css('--border'), font: { color: css('--text') } },
+      xaxis: { gridcolor: css('--grid'), zerolinecolor: css('--grid'), linecolor: css('--grid'), tickfont: { color: css('--muted') } },
+      yaxis: { gridcolor: css('--grid'), zerolinecolor: css('--grid'), linecolor: css('--grid'), tickfont: { color: css('--muted') } },
+      legend: { orientation: 'h', y: -0.2, font: { color: css('--text') } }, showlegend: false
+    };
+    for (const [k, v] of Object.entries(extra)) base[k] = (typeof v === 'object' && !Array.isArray(v) && base[k]) ? Object.assign({}, base[k], v) : v;
+    return base;
+  }
+  const cfg = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ['lasso2d', 'select2d'] };
+  const isDark = () => css('--surface').toLowerCase() !== '#ffffff';
+  const causeColor = k => (isDark() ? S.cause_colors_dark : S.cause_colors)[k];
+  const reasonColor = k => (isDark() ? S.cancel_reason_colors_dark : S.cancel_reason_colors)[k];
+  const title = t => ({ text: t, x: 0, xanchor: 'left', font: { size: 14, color: css('--text') } });
+
+  // ---- airline selector ----
+  const sel = document.getElementById('airline');
+  D.byCarrier.slice().sort((a, b) => a.carrier_name.localeCompare(b.carrier_name))
+    .forEach(c => sel.insertAdjacentHTML('beforeend', `<option value="${c.carrier}">${c.carrier_name}</option>`));
+
+  const peak = Math.max(...D.byHour.map(r => r.flights));
+  const hourOK = r => r.flights >= peak * S.min_hour_share_of_peak;
+
+  function drawHour(carrier) {
+    const all = D.byHour.filter(hourOK);
+    const okHours = new Set(all.map(r => r.dep_hour));
+    const traces = [{ x: all.map(r => r.dep_hour), y: all.map(r => r.on_time_rate), mode: 'lines+markers', name: 'All airlines',
+      line: { color: carrier ? css('--grey') : css('--accent'), width: 2 }, marker: { size: 8 },
+      hovertemplate: '%{x}:00 · %{y:.1%} on time<extra>All airlines</extra>' }];
+    let rows = all;
+    if (carrier) {
+      rows = D.byCarrierHour.filter(r => r.carrier === carrier && okHours.has(r.dep_hour) && r.flights >= 200);
+      const name = rows.length ? rows[0].carrier_name : carrier;
+      traces.push({ x: rows.map(r => r.dep_hour), y: rows.map(r => r.on_time_rate), mode: 'lines+markers', name,
+        line: { color: css('--accent'), width: 2 }, marker: { size: 8 }, hovertemplate: `%{x}:00 · %{y:.1%} on time<extra>${name}</extra>` });
+    }
+    const ys = traces.flatMap(t => t.y);
+    Plotly.react('c-hour', traces, layout({ title: title('On-time arrival rate by scheduled departure hour'), showlegend: !!carrier,
+      xaxis: { title: { text: 'Scheduled departure hour' }, dtick: 2 }, yaxis: { tickformat: '.0%', range: [Math.min(...ys) - 0.05, 1] } }), cfg);
+    const best = rows.reduce((a, b) => b.on_time_rate > a.on_time_rate ? b : a), worst = rows.reduce((a, b) => b.on_time_rate < a.on_time_rate ? b : a);
+    document.getElementById('cap-hour').textContent = `${carrier ? traces[1].name : 'All airlines'}: best ${hh(best.dep_hour)} (${pct(best.on_time_rate)}), worst ${hh(worst.dep_hour)} (${pct(worst.on_time_rate)}). Hours with under ${pct(S.min_hour_share_of_peak)} of peak traffic hidden. Y-axis starts above zero to show the change in a rate.`;
+    table('t-hour', rows, [['Hour', 'dep_hour', hh], ['Flights', 'flights', num], ['On time', 'on_time_rate', v => pct(v, 1)]]);
+  }
+
+  function drawCascade() {
+    const rows = D.byHour.filter(hourOK);
+    const keys = Object.keys(D.causeLabels).filter(k => ('share_' + k) in rows[0]);
+    const traces = keys.map(k => ({ x: rows.map(r => r.dep_hour), y: rows.map(r => r['share_' + k]), name: D.causeLabels[k], stackgroup: 'one',
+      line: { width: 0.5, color: causeColor(k) }, fillcolor: causeColor(k), hovertemplate: `%{x}:00 · %{y:.0%}<extra>${D.causeLabels[k]}</extra>` }));
+    Plotly.react('c-cascade', traces, layout({ title: title('Share of delay minutes by cause'), showlegend: true, legend: { orientation: 'h', y: -0.28 },
+      margin: { l: 56, r: 16, t: 36, b: 90 }, xaxis: { dtick: 2 }, yaxis: { tickformat: '.0%', range: [0, 1] } }), cfg);
+    document.getElementById('cap-cascade').textContent = 'Stacked shares sum to 100% of delay minutes for flights departing in that hour; late-arriving aircraft (blue) grow through the day.';
+    table('t-cascade', rows, [['Hour', 'dep_hour', hh], ...keys.map(k => [D.causeLabels[k], 'share_' + k, v => pct(v, 1)])]);
+  }
+
+  function drawHeat() {
+    const hours = [...new Set(D.byWeekdayHour.map(r => r.dep_hour))].sort((a, b) => a - b).filter(h => D.byHour.find(r => r.dep_hour === h && hourOK(r)));
+    const z = D.weekdays.map(w => hours.map(h => { const r = D.byWeekdayHour.find(x => x.weekday === w && x.dep_hour === h);
+      return r && r.flights >= S.min_heatmap_cell_flights ? 1 - r.on_time_rate : null; }));
+    Plotly.react('c-heat', [{ type: 'heatmap', x: hours.map(hh), y: D.weekdays, z, colorscale: [[0, '#eaf2fc'], [0.5, '#7fb2ec'], [1, '#0b3d78']],
+      xgap: 2, ygap: 2, colorbar: { title: { text: 'not on time' }, tickformat: '.0%', outlinewidth: 0 },
+      hovertemplate: '%{y} %{x}<br>%{z:.1%} not on time<extra></extra>' }],
+      layout({ title: title('Share of flights NOT on time, by weekday and departure hour (darker = worse)'), yaxis: { autorange: 'reversed' }, margin: { l: 48, r: 16, t: 36, b: 44 } }), cfg);
+    document.getElementById('cap-heat').textContent = `Single-hue scale; cells with fewer than ${S.min_heatmap_cell_flights} flights are blank. The evening band is dark on every weekday.`;
+    table('t-heat', D.byWeekdayHour.filter(r => hours.includes(r.dep_hour)), [['Day', 'weekday'], ['Hour', 'dep_hour', hh], ['Flights', 'flights', num], ['On time', 'on_time_rate', v => pct(v, 1)]]);
+  }
+
+  function drawCarriers(carrier) {
+    const rows = D.byCarrier.slice().sort((a, b) => a.on_time_rate - b.on_time_rate);
+    const col = rows.map(r => !carrier || r.carrier === carrier ? css('--accent') : css('--grey'));
+    Plotly.react('c-carriers', [{ type: 'scatter', mode: 'markers', y: rows.map(r => r.carrier_name), x: rows.map(r => r.on_time_rate),
+      error_x: { type: 'data', symmetric: false, array: rows.map(r => r.ci_high - r.on_time_rate), arrayminus: rows.map(r => r.on_time_rate - r.ci_low), color: css('--muted'), thickness: 1.5, width: 4 },
+      marker: { size: 11, color: col, line: { color: css('--surface'), width: 2 } }, customdata: rows.map(r => [r.flights, r.cancel_rate, r.avg_delay_when_delayed]),
+      hovertemplate: '<b>%{y}</b><br>%{x:.1%} on time<br>%{customdata[0]:,} flights · %{customdata[1]:.1%} cancelled<br>avg delay when late %{customdata[2]:.0f} min<extra></extra>' }],
+      layout({ title: title('On-time arrival rate by airline (95% Wilson interval)'), margin: { l: 210, r: 24, t: 36, b: 44 },
+        xaxis: { tickformat: '.0%' }, shapes: [{ type: 'line', x0: D.kpis.on_time_rate, x1: D.kpis.on_time_rate, y0: 0, y1: 1, yref: 'paper', line: { color: css('--muted'), dash: 'dot', width: 1 } }],
+        annotations: [{ x: D.kpis.on_time_rate, y: 1, yref: 'paper', text: 'all airlines ' + pct(D.kpis.on_time_rate), showarrow: false, yanchor: 'bottom', font: { color: css('--muted'), size: 11 } }] }), cfg);
+    document.getElementById('cap-carriers').textContent = 'Dots are on-time rates; whiskers are 95% confidence intervals (very narrow because samples are large). Dotted line = all airlines.';
+    table('t-carriers', rows.slice().reverse(), [['Airline', 'carrier_name'], ['Flights', 'flights', num], ['On time', 'on_time_rate', v => pct(v, 1)],
+      ['CI low', 'ci_low', v => pct(v, 1)], ['CI high', 'ci_high', v => pct(v, 1)], ['Cancelled', 'cancel_rate', v => pct(v, 2)], ['Avg delay when late (min)', 'avg_delay_when_delayed', v => v.toFixed(0)]]);
+  }
+
+  function drawCauses() {
+    if (!D.byCause.length) return;
+    const rows = D.byCause.slice().sort((a, b) => a.share - b.share);
+    Plotly.react('c-causes', [{ type: 'bar', orientation: 'h', y: rows.map(r => r.cause), x: rows.map(r => r.share), marker: { color: rows.map(r => causeColor(r.cause_key)) },
+      text: rows.map(r => pct(r.share, 1)), textposition: 'outside', cliponaxis: false, hovertemplate: '%{y}: %{x:.1%} of delay minutes<extra></extra>' }],
+      layout({ title: title('Share of all delay minutes by reported cause'), margin: { l: 230, r: 48, t: 36, b: 30 }, xaxis: { tickformat: '.0%', range: [0, Math.max(...rows.map(r => r.share)) * 1.18] } }), cfg);
+    document.getElementById('cap-causes').textContent = 'Causes are reported by airlines to the DOT for flights arriving 15+ minutes late. Colours match the cause on every chart.';
+    table('t-causes', rows.slice().reverse(), [['Cause', 'cause'], ['Delay minutes', 'delay_minutes', num], ['Share', 'share', v => pct(v, 1)]]);
+  }
+
+  function drawCarrierCause(carrier) {
+    if (!D.byCarrierCause.length) return;
+    const totals = {}; D.byCarrierCause.forEach(r => totals[r.carrier_name] = (totals[r.carrier_name] || 0) + r.minutes_per_flight);
+    const names = Object.keys(totals).sort((a, b) => totals[a] - totals[b]);
+    const keyOf = Object.fromEntries(Object.entries(D.causeLabels).map(([k, v]) => [v, k]));
+    const causes = [...new Set(D.byCarrierCause.map(r => r.cause))];
+    const selName = carrier ? (D.byCarrier.find(c => c.carrier === carrier) || {}).carrier_name : null;
+    const traces = causes.map(c => ({ type: 'bar', orientation: 'h', name: c, y: names,
+      x: names.map(n => (D.byCarrierCause.find(r => r.carrier_name === n && r.cause === c) || {}).minutes_per_flight || 0),
+      marker: { color: causeColor(keyOf[c]), opacity: names.map(n => !selName || n === selName ? 1 : 0.3), line: { color: css('--surface'), width: 1 } },
+      hovertemplate: `%{y}<br>${c}: %{x:.1f} min per flight<extra></extra>` }));
+    Plotly.react('c-carrier-cause', traces, layout({ barmode: 'stack', title: title('Delay minutes per scheduled flight, by airline and cause'), showlegend: true,
+      legend: { orientation: 'h', y: -0.08, yanchor: 'top', traceorder: 'normal' }, margin: { l: 210, r: 24, t: 36, b: 90 } }), cfg);
+    const worst = names[names.length - 1], best = names[0];
+    document.getElementById('cap-carrier-cause').textContent = `${worst} accumulates ${totals[worst].toFixed(1)} delay minutes per scheduled flight vs ${totals[best].toFixed(1)} for ${best.replace(/\.$/, '')}. Normalising per flight makes small and large airlines comparable.`;
+    table('t-carrier-cause', D.byCarrierCause, [['Airline', 'carrier_name'], ['Cause', 'cause'], ['Minutes per flight', 'minutes_per_flight', v => v.toFixed(2)]]);
+  }
+
+  function drawMonth(carrier) {
+    const traces = [{ x: D.byMonth.map(r => MONTHS[r.month - 1]), y: D.byMonth.map(r => r.on_time_rate), mode: 'lines+markers', name: 'All airlines',
+      line: { color: carrier ? css('--grey') : css('--accent'), width: 2 }, marker: { size: 7 }, hovertemplate: '%{x}: %{y:.1%}<extra>All airlines</extra>' }];
+    let rows = D.byMonth;
+    if (carrier) {
+      rows = D.byCarrierMonth.filter(r => r.carrier === carrier);
+      const name = (D.byCarrier.find(c => c.carrier === carrier) || {}).carrier_name || carrier;
+      traces.push({ x: rows.map(r => MONTHS[r.month - 1]), y: rows.map(r => r.on_time_rate), mode: 'lines+markers', name,
+        line: { color: css('--accent'), width: 2 }, marker: { size: 7 }, hovertemplate: `%{x}: %{y:.1%}<extra>${name}</extra>` });
+    }
+    const ys = traces.flatMap(t => t.y);
+    Plotly.react('c-month', traces, layout({ title: title('On-time rate by month'), showlegend: !!carrier, yaxis: { tickformat: '.0%', range: [Math.min(...ys) - 0.05, 1] } }), cfg);
+    document.getElementById('cap-month').textContent = 'Rate axis zoomed to the data range (a rate, not a total). Use the airline filter to compare one airline with the market.';
+    table('t-month', rows, [['Month', 'month', m => MONTHS[m - 1]], ['Flights', 'flights', num], ['On time', 'on_time_rate', v => pct(v, 1)]]);
+  }
+
+  function drawCancel() {
+    if (!D.cancellations.length) return;
+    const reasons = [...new Set(D.cancellations.map(r => r.cancel_reason_label))];
+    const traces = reasons.map(rs => ({ type: 'bar', name: rs, x: MONTHS, y: MONTHS.map((m, i) => (D.cancellations.find(r => r.month === i + 1 && r.cancel_reason_label === rs) || {}).cancellations || 0),
+      marker: { color: reasonColor(rs) || css('--grey'), line: { color: css('--surface'), width: 1 } }, hovertemplate: `%{x} · ${rs}: %{y:,}<extra></extra>` }));
+    Plotly.react('c-cancel', traces, layout({ barmode: 'stack', title: title('Cancellations by month and reason'), showlegend: true, legend: { orientation: 'h', y: -0.18 }, margin: { l: 56, r: 16, t: 36, b: 70 } }), cfg);
+    document.getElementById('cap-cancel').textContent = 'Counts of cancelled flights; zero-based stacked bars.';
+    table('t-cancel', D.cancellations, [['Month', 'month', m => MONTHS[m - 1]], ['Reason', 'cancel_reason_label'], ['Cancellations', 'cancellations', num]]);
+  }
+
+  function drawAirports() {
+    const r = D.airports;
+    const sorted = r.slice().sort((a, b) => a.dep_delayed_rate - b.dep_delayed_rate);
+    const labelSet = new Set([...sorted.slice(0, 3), ...sorted.slice(-3), ...r.slice().sort((a, b) => b.flights - a.flights).slice(0, 4)].map(x => x.code));
+    Plotly.react('c-airports', [{ type: 'scatter', mode: 'markers+text', x: r.map(a => a.flights), y: r.map(a => a.dep_delayed_rate),
+      text: r.map(a => labelSet.has(a.code) ? a.code : ''), textposition: 'top center', textfont: { color: css('--text'), size: 11 },
+      marker: { size: 10, color: css('--accent'), opacity: 0.8, line: { color: css('--surface'), width: 1.5 } },
+      customdata: r.map(a => [a.name, a.city, a.state, a.taxi_out_mean]),
+      hovertemplate: '<b>%{customdata[0]}</b> (%{text})<br>%{customdata[1]}, %{customdata[2]}<br>%{x:,} departures · %{y:.1%} departed 15+ min late<br>avg taxi-out %{customdata[3]:.0f} min<extra></extra>' }],
+      layout({ title: title('Airports: traffic vs share of delayed departures'), xaxis: { type: 'log', title: { text: 'departures (log scale)' } }, yaxis: { tickformat: '.0%', title: { text: 'departures 15+ min late' }, rangemode: 'tozero' } }), cfg);
+    document.getElementById('cap-airports').textContent = 'Each dot is an airport above the traffic threshold; labels mark the three best, three worst and four busiest. Hover for details.';
+    table('t-airports', r.slice().sort((a, b) => b.flights - a.flights), [['Code', 'code'], ['Airport', 'name'], ['Departures', 'flights', num], ['Delayed departures', 'dep_delayed_rate', v => pct(v, 1)], ['On-time arrivals', 'on_time_rate', v => pct(v, 1)]]);
+  }
+
+  function drawDist() {
+    const r = D.distribution;
+    Plotly.react('c-dist', [{ type: 'bar', x: r.map(d => d.bucket), y: r.map(d => d.share), marker: { color: r.map(d => d.is_late ? css('--accent') : css('--grey')) },
+      text: r.map(d => pct(d.share, 1)), textposition: 'outside', cliponaxis: false, hovertemplate: '%{x} min: %{y:.1%} of completed flights<extra></extra>' }],
+      layout({ title: title('Arrival delay of completed flights (minutes)'), yaxis: { tickformat: '.0%', rangemode: 'tozero' }, xaxis: { type: 'category' } }), cfg);
+    document.getElementById('cap-dist').textContent = `Blue = late (${S.threshold}+ minutes). Zero-based bars.`;
+    table('t-dist', r, [['Arrival delay (min)', 'bucket'], ['Flights', 'flights', num], ['Share', 'share', v => pct(v, 2)], ['Late minutes', 'late_minutes', num]]);
+  }
+
+  function drawFiltered() { const c = sel.value; drawHour(c); drawCarriers(c); drawMonth(c); drawCarrierCause(c); }
+  function drawAll() { drawFiltered(); drawCascade(); drawHeat(); drawCauses(); drawCancel(); drawAirports(); drawDist(); }
+  sel.addEventListener('change', drawFiltered);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+  drawAll();
+})();
+</script>
+</body>
+</html>

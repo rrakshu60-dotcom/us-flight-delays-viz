@@ -1,0 +1,2 @@
+flights,on_time_rate,cancel_rate,divert_rate,delayed_rate,avg_delay_when_delayed,median_delay_when_delayed,total_delay_hours,carriers,airports,first_date,last_date,threshold_min
+5819079,0.799193,0.0154464,0.00260986,0.18275,58.9144,37,1.0442e+06,14,322,2015-01-01,2015-12-31,15

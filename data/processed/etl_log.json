@@ -1,0 +1,30 @@
+[
+ [
+  "optional columns absent",
+  "none"
+ ],
+ [
+  "rows read",
+  "5,819,079"
+ ],
+ [
+  "months with non-IATA airport codes",
+  "10"
+ ],
+ [
+  "airport IDs mapped by crosswalk",
+  "300 IDs; 99.77% of affected flights repaired"
+ ],
+ [
+  "flights still with unmapped airport code",
+  "1,097 (kept for airline/time views, excluded from airport views)"
+ ],
+ [
+  "completed flights with no arrival delay",
+  "0"
+ ],
+ [
+  "rows analysed",
+  "5,819,079"
+ ]
+]

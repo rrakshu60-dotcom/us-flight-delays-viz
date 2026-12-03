@@ -1,0 +1,6 @@
+cause_key,delay_minutes,cause,share
+delay_late_aircraft,2.49619e+07,Late-arriving aircraft,0.398423
+delay_carrier,2.0173e+07,"Airline (crew, maintenance, …)",0.321985
+delay_air_system,1.43358e+07,"National air system (ATC, volume)",0.228816
+delay_weather,3.10023e+06,Extreme weather,0.0494835
+delay_security,80985,Security,0.00129262

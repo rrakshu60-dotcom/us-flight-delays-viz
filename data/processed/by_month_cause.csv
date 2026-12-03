@@ -1,0 +1,61 @@
+month,cause,delay_minutes
+1,Late-arriving aircraft,2.18386e+06
+2,Late-arriving aircraft,2.15792e+06
+3,Late-arriving aircraft,2.15609e+06
+4,Late-arriving aircraft,1.78544e+06
+5,Late-arriving aircraft,2.17252e+06
+6,Late-arriving aircraft,3.05584e+06
+7,Late-arriving aircraft,2.78238e+06
+8,Late-arriving aircraft,2.24448e+06
+9,Late-arriving aircraft,1.18516e+06
+10,Late-arriving aircraft,1.19426e+06
+11,Late-arriving aircraft,1.50506e+06
+12,Late-arriving aircraft,2.53892e+06
+1,"Airline (crew, maintenance, …)",1.70816e+06
+2,"Airline (crew, maintenance, …)",1.71266e+06
+3,"Airline (crew, maintenance, …)",1.81868e+06
+4,"Airline (crew, maintenance, …)",1.49059e+06
+5,"Airline (crew, maintenance, …)",1.66792e+06
+6,"Airline (crew, maintenance, …)",2.29633e+06
+7,"Airline (crew, maintenance, …)",2.02138e+06
+8,"Airline (crew, maintenance, …)",1.8196e+06
+9,"Airline (crew, maintenance, …)",1.17679e+06
+10,"Airline (crew, maintenance, …)",1.20601e+06
+11,"Airline (crew, maintenance, …)",1.3587e+06
+12,"Airline (crew, maintenance, …)",1.89613e+06
+1,"National air system (ATC, volume)",1.27806e+06
+2,"National air system (ATC, volume)",1.34917e+06
+3,"National air system (ATC, volume)",1.22889e+06
+4,"National air system (ATC, volume)",1.11803e+06
+5,"National air system (ATC, volume)",1.25465e+06
+6,"National air system (ATC, volume)",1.63087e+06
+7,"National air system (ATC, volume)",1.34346e+06
+8,"National air system (ATC, volume)",1.2746e+06
+9,"National air system (ATC, volume)",786621
+10,"National air system (ATC, volume)",802697
+11,"National air system (ATC, volume)",981254
+12,"National air system (ATC, volume)",1.28746e+06
+1,Extreme weather,263087
+2,Extreme weather,411265
+3,Extreme weather,228661
+4,Extreme weather,221590
+5,Extreme weather,336555
+6,Extreme weather,380699
+7,Extreme weather,232468
+8,Extreme weather,265792
+9,Extreme weather,137043
+10,Extreme weather,109225
+11,Extreme weather,186950
+12,Extreme weather,326898
+1,Security,6700
+2,Security,4580
+3,Security,6586
+4,Security,3660
+5,Security,5711
+6,Security,7084
+7,Security,6821
+8,Security,11993
+9,Security,5968
+10,Security,3040
+11,Security,8740
+12,Security,10102
