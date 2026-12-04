@@ -6,10 +6,11 @@ Everything is derived from the data and config:
   * cause / cancellation colours       <- config/settings.json -> story.cause_colors / cancel_reason_colors
   * on-time threshold, ranking minimum <- config/settings.json
   * calculated fields                  <- CALCS below (same formulas as tableau/calculated_fields.md)
-  * story-point captions               <- reports/narrative.json (written by the pipeline)
+  * sheet and dashboard titles         <- reports/narrative.json (written by the pipeline)
 
-The workbook declares Tableau version 26.1 with <ManifestByVersion/> and is validated against Tableau's official
-TWB schema (github.com/tableau/tableau-document-schemas, schemas/2026_1). It opens in Tableau Desktop / Public 2026.1+.
+The XML follows the file format Tableau Desktop 2025.1 writes (workbook version 18.1 with its feature manifest, the
+object-graph data model and metadata records), so it opens in Tableau Desktop / Public 2024.2 and later; newer
+releases upgrade it on open.
 
 Run:  python tableau/build_workbook.py
 """
@@ -31,7 +32,12 @@ TAB = ROOT / "tableau"
 DATA = TAB / "data"
 OUT_TWB = TAB / "FlightDelays.twb"
 OUT_TWBX = TAB / "FlightDelays.twbx"
-VERSION = "26.1"
+VERSION = "18.1"
+SOURCE_BUILD = "2025.1.10 (20251.25.1121.1650)"
+MANIFEST = ["AccessibleZoneTabOrder", "AnimationOnByDefault", "AutoCreateAndUpdateDSDPhoneLayouts", "MarkAnimation",
+            "ObjectModelEncapsulateLegacy", "ObjectModelTableType", "SchemaViewerObjectModel", "SetMembershipControl",
+            "SheetIdentifierTracking", "SortTagCleanup", "WindowsPersistSimpleIdentifiers", "ZoneFriendlyName"]
+REMOTE_TYPE = {"string": 129, "integer": 20, "real": 5, "date": 133, "boolean": 11}
 PKG_DIR = "Data/data"  # folder inside the .twbx that holds the CSVs
 
 sys.path.insert(0, str(ROOT))
@@ -150,7 +156,8 @@ def datasource_xml(src: Source, calcs: list[str], color_maps: dict | None = None
         extra = f" semantic-role='{GEO[c]}'" if c in GEO else ""
         agg = " aggregation='Avg'" if c in GEO else ""
         fmt = f" default-format='{PCT}'" if is_pct(c) else ""
-        cols_ds.append(f"    <column datatype='{t}'{fmt} name='[{q(c)}]' role='{role}' type='{typ}'{extra}{agg} />")
+        cap = c.replace("_", " ").capitalize()
+        cols_ds.append(f"    <column caption='{q(cap)}' datatype='{t}'{fmt} name='[{q(c)}]' role='{role}' type='{typ}'{extra}{agg} />")
     for k in calcs:
         cap, f, dt, role, typ = CALCS[k]
         fmt = f" default-format='{PCT}'" if dt == "real" and "pp" not in cap else ""
@@ -164,6 +171,29 @@ def datasource_xml(src: Source, calcs: list[str], color_maps: dict | None = None
                              for v, c in mapping.items())
             rules.append(f"        <encoding attr='color' field='{field}' type='palette'>\n{maps}\n        </encoding>")
         style = ("  <style>\n    <style-rule element='mark'>\n" + "\n".join(rules) + "\n    </style-rule>\n  </style>\n")
+    obj = f"{src.file}_{sid('obj', src.file).upper()}"
+    meta = []
+    for i, (c, t) in enumerate(src.cols):
+        agg_m = "Sum" if t in ("integer", "real") else ("Year" if t == "date" else "Count")
+        meta.append(f"""          <metadata-record class='column'>
+            <remote-name>{escape(c)}</remote-name>
+            <remote-type>{REMOTE_TYPE[t]}</remote-type>
+            <local-name>[{escape(c)}]</local-name>
+            <parent-name>[{escape(src.file)}]</parent-name>
+            <remote-alias>{escape(c)}</remote-alias>
+            <ordinal>{i}</ordinal>
+            <local-type>{t}</local-type>
+            <aggregation>{agg_m}</aggregation>
+            <contains-null>true</contains-null>
+            <object-id>[{escape(obj)}]</object-id>
+          </metadata-record>""")
+    relation = f"""<relation connection='{src.conn}' name='{q(src.file)}' table='[{q(src.file.replace(".", "#"))}]' type='table'>
+        <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
+{cols_rel}
+        </columns>
+      </relation>"""
+    cols_ds.insert(0, f"    <column caption='{q(src.file)}' datatype='table' name='[__tableau_internal_object_id__].[{q(obj)}]' "
+                      f"role='measure' type='quantitative' />")
     return f"""  <datasource caption='{q(src.caption)}' inline='true' name='{src.name}' version='{VERSION}'>
     <connection class='federated'>
       <named-connections>
@@ -171,16 +201,24 @@ def datasource_xml(src: Source, calcs: list[str], color_maps: dict | None = None
           <connection class='textscan' directory='{PKG_DIR}' filename='{q(src.file)}' password='' server='' />
         </named-connection>
       </named-connections>
-      <relation connection='{src.conn}' name='{q(src.file)}' table='[{q(src.file.replace(".", "#"))}]' type='table'>
-        <columns character-set='UTF-8' header='yes' locale='en_US' separator=','>
-{cols_rel}
-        </columns>
-      </relation>
+      {relation}
+      <metadata-records>
+{chr(10).join(meta)}
+      </metadata-records>
     </connection>
     <aliases enabled='yes' />
 {chr(10).join(cols_ds)}
-    <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
-{style}  </datasource>
+    <layout dim-ordering='alphabetic' dim-percentage='0.5' measure-ordering='alphabetic' measure-percentage='0.4' show-structure='true' />
+{style}    <object-graph>
+      <objects>
+        <object caption='{q(src.file)}' id='{q(obj)}'>
+          <properties context=''>
+            {relation}
+          </properties>
+        </object>
+      </objects>
+    </object-graph>
+  </datasource>
 """
 
 
@@ -368,22 +406,23 @@ class Sheet:
             <mark class='{self.mark}' />{encodings}
           </pane>
         </panes>
-        <rows>{rows}</rows>
-        <cols>{cols}</cols>
+        {f"<rows>{rows}</rows>" if rows else "<rows />"}
+        {f"<cols>{cols}</cols>" if cols else "<cols />"}
       </table>
       <simple-id uuid='{guid("ws", self.name)}' />
     </worksheet>
 """
 
 
-def dashboard_window(name, viewpoints, maximized=False) -> str:
-    vps = "\n".join(f"        <viewpoint name='{q(v)}' />" for v in viewpoints)
+def dashboard_window(name, viewpoints, maximized=False, active=-1) -> str:
+    vps = "\n".join(f"        <viewpoint name='{q(v)}'>\n          <zoom type='entire-view' />\n        </viewpoint>"
+                    for v in viewpoints)
     mx = " maximized='true'" if maximized else ""
     return f"""    <window class='dashboard'{mx} name='{q(name)}'>
       <viewpoints>
 {vps}
       </viewpoints>
-      <active id='-1' />
+      <active id='{active}' />
       <simple-id uuid='{guid("win", name)}' />
     </window>
 """
@@ -408,7 +447,7 @@ def dashboard_xml(name, sheets_grid, title, w=1200, h=900) -> str:
         for i, n in enumerate(names):
             zones.append(f"          <zone h='{hh}' id='{next(zid)}' name='{q(n)}' w='{ww}' x='{800 + i * ww}' y='{y}' />")
         y += hh
-    return f"""    <dashboard name='{q(name)}'>
+    return f"""    <dashboard enable-sort-zone-taborder='true' name='{q(name)}'>
       <style />
       <size maxheight='{h}' maxwidth='{w}' minheight='{h}' minwidth='{w}' />
       <zones>
@@ -417,29 +456,6 @@ def dashboard_xml(name, sheets_grid, title, w=1200, h=900) -> str:
         </zone>
       </zones>
       <simple-id uuid='{guid("db", name)}' />
-    </dashboard>
-"""
-
-
-def story_xml(name, points) -> str:
-    """points: list of (caption, sheet or dashboard name)."""
-    sp = "\n".join(f"              <story-point caption='{q(c)}' captured-sheet='{q(s)}' id='{i + 1}' />"
-                   for i, (c, s) in enumerate(points))
-    return f"""    <dashboard name='{q(name)}' type='storyboard'>
-      <style />
-      <size maxheight='964' maxwidth='1016' minheight='964' minwidth='1016' />
-      <zones>
-        <zone h='100000' id='2' type-v2='layout-basic' w='100000' x='0' y='0'>
-          <zone h='98340' id='1' type-v2='flipboard' w='98426' x='787' y='830'>
-            <flipboard active-id='1' nav-type='caption' show-nav-arrows='true'>
-              <story-points>
-{sp}
-              </story-points>
-            </flipboard>
-          </zone>
-        </zone>
-      </zones>
-      <simple-id uuid='{guid("story", name)}' />
     </dashboard>
 """
 
@@ -516,21 +532,11 @@ def build() -> str:
         (3, ["Airlines", "Cause by airline"]),
         (3, ["Airport map"]),
     ], NARRATIVE.get("title_main", "Why flights run late"))
-    story = story_xml("Story", [
-        (NARRATIVE.get("title_hour", "Delays by hour"), "Delay by hour"),
-        ("The delay cascade", "Cascade"),
-        ("Best and worst times to fly", "Weekday x hour"),
-        (NARRATIVE.get("title_carriers", "Airlines"), "Airlines"),
-        (NARRATIVE.get("title_causes", "Causes"), "Cause share"),
-        (NARRATIVE.get("title_season", "Season"), "Season"),
-        ("Airports", "Airport map"),
-        ("The long tail", "Long tail"),
-    ])
     windows = "".join(s.window_xml() for s in sheets)
     windows += dashboard_window("Why flights run late", ["KPI On-time", "KPI Flights", "KPI Cancelled", "Delay by hour",
                                                          "Weekday x hour", "Airlines", "Cause by airline", "Airport map"],
-                                maximized=True)
-    windows += dashboard_window("Story", [s.name for s in sheets])
+                                maximized=True, active=3)
+    manifest = "\n".join(f"    <{m} />" for m in MANIFEST)
     palettes = """    <color-palette name='Flight Delays · categorical (CVD-validated)' type='regular'>
       <color>#257de0</color>
       <color>#f47230</color>
@@ -548,23 +554,23 @@ def build() -> str:
     </color-palette>
 """
     return f"""<?xml version='1.0' encoding='utf-8' ?>
-<workbook original-version='{VERSION}' source-build='0.0.0 (0000.0.0.0)' source-platform='win' version='{VERSION}' xmlns:user='http://www.tableausoftware.com/xml/user'>
+<workbook original-version='{VERSION}' source-build='{SOURCE_BUILD}' source-platform='win' version='{VERSION}' xmlns:user='http://www.tableausoftware.com/xml/user'>
   <document-format-change-manifest>
-    <ManifestByVersion />
+{manifest}
   </document-format-change-manifest>
   <preferences>
 {palettes}  </preferences>
   <datasources>
 {sources}  </datasources>
+  <mapsources>
+    <mapsource name='Tableau' />
+  </mapsources>
   <worksheets>
 {''.join(s.xml() for s in sheets)}  </worksheets>
   <dashboards>
-{dash}{story}  </dashboards>
+{dash}  </dashboards>
   <windows source-height='30'>
 {windows}  </windows>
-  <explain-data enabled-for-viewer='true' extreme-values-enabled-for-all='true'>
-    <explanation-types />
-  </explain-data>
 </workbook>
 """
 

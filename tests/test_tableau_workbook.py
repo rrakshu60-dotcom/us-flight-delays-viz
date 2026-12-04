@@ -1,6 +1,6 @@
 """Consistency checks for the generated Tableau workbook (tableau/FlightDelays.twbx).
 
-The XML is also validated against Tableau's official TWB schema (tableau/README.md). These tests cover what an
+The XML follows the file format Tableau Desktop 2025.1 saves (tableau/README.md). These tests cover what an
 XSD cannot: field references, calculated-field inputs, sheet references, packaged data, and that the
 re-aggregatable formulas reproduce the pipeline's KPIs.
 """
@@ -75,18 +75,39 @@ def test_calculated_fields_only_use_existing_columns(wb):
                 assert ref in s["cols"], (col.get("caption"), ref)
 
 
-def test_dashboards_story_and_windows_reference_real_sheets(wb):
+def test_dashboards_and_windows_reference_real_sheets(wb):
     sheets = {w.get("name") for w in wb.find("worksheets")}
     boards = {d.get("name") for d in wb.find("dashboards")}
     for z in wb.iter("zone"):
         if z.get("name"):
             assert z.get("name") in sheets
-    for sp in wb.iter("story-point"):
-        assert sp.get("captured-sheet") in sheets | boards
     for w in wb.find("windows"):
         assert w.get("name") in sheets | boards
         for vp in w.iter("viewpoint"):
             assert vp.get("name") in sheets
+
+
+def test_file_format_matches_a_tableau_2025_save(wb):
+    """Version 18.1 with a feature manifest; every column listed in the relation, the metadata records and the
+    object graph; no element that only Tableau 2026.1+ understands."""
+    assert wb.get("version") == wb.get("original-version") == "18.1"
+    manifest = [m.tag for m in wb.find("document-format-change-manifest")]
+    assert "SheetIdentifierTracking" in manifest and "ManifestByVersion" not in manifest
+    assert wb.find("explain-data") is None and wb[-1].tag == "windows"
+    for ds in wb.find("datasources"):
+        if ds.get("name") == "Parameters":
+            continue
+        assert ds.get("version") == "18.1"
+        rel = [c.get("name") for c in ds.find("connection/relation/columns")]
+        meta = [m.findtext("remote-name") for m in ds.findall("connection/metadata-records/metadata-record")]
+        graph = [c.get("name") for c in ds.find("object-graph/objects/object/properties/relation/columns")]
+        cols = {c.get("name") for c in ds.findall("column")}
+        assert rel == meta == graph, ds.get("caption")
+        assert all(f"[{c}]" in cols for c in rel), ds.get("caption")
+        obj = ds.find("object-graph/objects/object").get("id")
+        assert f"[__tableau_internal_object_id__].[{obj}]" in cols
+    for vp in wb.iter("viewpoint"):
+        assert vp.find("zoom").get("type") == "entire-view"
 
 
 def test_packaged_data_matches_connections(wb):

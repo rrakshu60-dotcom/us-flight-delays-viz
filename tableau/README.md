@@ -1,7 +1,7 @@
 # Tableau workbook: `FlightDelays.twbx`
 
 A packaged Tableau workbook with the data inside, so it needs no setup. Open it in **Tableau Desktop or Tableau Public
-2026.1 or later** (Tableau Public is free). To publish it, use *File → Save to Tableau Public*.
+2024.2 or later** (Tableau Public is free; newer versions upgrade the file when it opens). To publish it, use *File → Save to Tableau Public*.
 
 ## Contents
 | Sheet | What it shows | Source extract |
@@ -19,7 +19,8 @@ A packaged Tableau workbook with the data inside, so it needs no setup. Open it 
 | Long tail | share of flights by arrival-delay bucket | `delay_distribution.csv` |
 
 - **Dashboard** *Why flights run late*: KPI tiles, the hour and heatmap views, airlines, causes by airline, and the map.
-- **Story**: 8 story points, captioned with the headlines the pipeline computed (`reports/narrative.json`).
+- **Story** (optional, about 5 minutes): *Story → New Story*, then drag the sheets in the order of
+  [`dashboard_spec.md`](dashboard_spec.md) §3 and use the headlines in `reports/narrative.json` as captions.
 - **Parameter** *p Highlight Airline* drives the `Highlight` calculated field. Show the parameter control and pick an
   airline: it turns blue on every sheet and the rest turn grey.
 - Rates are calculated fields of the form `SUM([on_time]) / SUM([flights])`, so they stay correct at any level of
@@ -36,11 +37,13 @@ A packaged Tableau workbook with the data inside, so it needs no setup. Open it 
 | sheet titles and story captions | `reports/narrative.json` |
 | palettes | the same values as `Preferences.tps` |
 
-**Validation.** The XML is checked against Tableau's official workbook schema
-([tableau/tableau-document-schemas](https://github.com/tableau/tableau-document-schemas), `schemas/2026_1`) and
-declares `<ManifestByVersion/>` as that repository recommends for generated workbooks. The tests also check that
+**File format.** The XML follows what Tableau Desktop 2025.1 writes when it saves a workbook: version `18.1` with
+its feature manifest, and every CSV column listed in the connection, the metadata records and the object graph. It is
+also checked against Tableau's published workbook schema
+([tableau/tableau-document-schemas](https://github.com/tableau/tableau-document-schemas)), where the only differences
+are the ones that schema documents between 2025.x and 2026.1. The tests also check that
 every shelf, encoding and sort reference resolves to a declared field, that calculated fields use existing columns, that
-dashboards and story points reference real sheets, and that the packaged CSVs match the connections.
+dashboards and windows reference real sheets, and that the packaged CSVs match the connections.
 
 ## Finishing touches (optional, about 15 minutes in Tableau)
 Some details in [`dashboard_spec.md`](dashboard_spec.md) are quicker to add in Tableau than to generate:
