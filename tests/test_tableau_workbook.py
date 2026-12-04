@@ -135,3 +135,27 @@ def test_reaggregated_rates_reproduce_pipeline_kpis():
         assert d["cancelled"].sum() / d["flights"].sum() == pytest.approx(kpi["cancel_rate"], abs=1e-4), f
     cause = pd.read_csv(TAB / "data/by_hour_cause.csv")
     assert cause.groupby("dep_hour")["share"].sum().round(6).between(0.999, 1.001).all()
+
+
+def test_every_data_source_has_a_matching_hyper_extract(wb, tmp_path):
+    """Tableau Public only accepts extracts: each data source must carry one, packaged in the .twbx, with the same
+    columns and row count as its CSV."""
+    from tableauhyperapi import Connection, HyperProcess, TableName, Telemetry
+    with zipfile.ZipFile(TAB / "FlightDelays.twbx") as z:
+        z.extractall(tmp_path)
+    with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU) as hyper:
+        for ds in wb.find("datasources"):
+            if ds.get("name") == "Parameters":
+                continue
+            ext = ds.find("extract/connection")
+            assert ext is not None and ext.get("class") == "hyper", ds.get("caption")
+            csv_conn = ds.find("connection/named-connections/named-connection/connection")
+            csv = pd.read_csv(tmp_path / csv_conn.get("directory") / csv_conn.get("filename"))
+            with Connection(hyper.endpoint, tmp_path / ext.get("dbname")) as con:
+                table = TableName("Extract", "Extract")
+                cols = [c.name.unescaped for c in con.catalog.get_table_definition(table).columns]
+                n = con.execute_scalar_query(f"SELECT COUNT(*) FROM {table}")
+            assert cols == list(csv.columns), ds.get("caption")
+            assert n == len(csv), ds.get("caption")
+            meta = [m.findtext("remote-name") for m in ext.findall("metadata-records/metadata-record")]
+            assert meta == cols

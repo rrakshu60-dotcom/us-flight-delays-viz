@@ -9,7 +9,8 @@ Everything is derived from the data and config:
   * sheet and dashboard titles         <- reports/narrative.json (written by the pipeline)
 
 The XML follows the file format Tableau Desktop 2025.1 writes (workbook version 18.1 with its feature manifest, the
-object-graph data model and metadata records), so it opens in Tableau Desktop / Public 2024.2 and later; newer
+object-graph data model and metadata records) with a Hyper extract in every data source, as Tableau Public
+requires, so it opens in Tableau Desktop / Public 2024.2 and later; newer
 releases upgrade it on open.
 
 Run:  python tableau/build_workbook.py
@@ -36,9 +37,12 @@ VERSION = "18.1"
 SOURCE_BUILD = "2025.1.10 (20251.25.1121.1650)"
 MANIFEST = ["AccessibleZoneTabOrder", "AnimationOnByDefault", "AutoCreateAndUpdateDSDPhoneLayouts", "MarkAnimation",
             "ObjectModelEncapsulateLegacy", "ObjectModelTableType", "SchemaViewerObjectModel", "SetMembershipControl",
-            "SheetIdentifierTracking", "SortTagCleanup", "WindowsPersistSimpleIdentifiers", "ZoneFriendlyName"]
+            "ObjectModelExtractV2", "SheetIdentifierTracking", "SortTagCleanup", "WindowsPersistSimpleIdentifiers", "ZoneFriendlyName"]
 REMOTE_TYPE = {"string": 129, "integer": 20, "real": 5, "date": 133, "boolean": 11}
 PKG_DIR = "Data/data"  # folder inside the .twbx that holds the CSVs
+EXTRACT_DIR = "Data/Extracts"  # folder inside the .twbx that holds the Hyper extracts
+EXTRACTS = TAB / "extracts"  # local build folder for the .hyper files (gitignored)
+UPDATE_TIME = "01/01/2026 12:00:00 AM"
 
 sys.path.insert(0, str(ROOT))
 from src.config import load  # noqa: E402
@@ -86,6 +90,7 @@ class Source:
         self.file, self.caption = file, caption
         self.name = "federated." + sid("ds", file)[:28]
         self.conn = "textscan." + sid("tx", file)[:28]
+        self.hyper = file.removesuffix(".csv") + ".hyper"
         df = pd.read_csv(DATA / file, nrows=5000, keep_default_na=False, na_values=[""])
         self.cols = []
         for c in df.columns:
@@ -144,6 +149,71 @@ def is_pct(col: str) -> bool:
 
 def calc_id(key):
     return "Calculation_" + str(int(sid("calc", key)[:15], 16))
+
+
+# --------------------------------------------------------------------------- Hyper extracts
+def write_extract(src: "Source") -> int:
+    """Write the CSV as a Tableau Hyper extract (table Extract.Extract) and return its row count.
+
+    Tableau Public only accepts workbooks whose data sources are extracts, so every data source carries one.
+    """
+    from tableauhyperapi import (Connection, CreateMode, HyperProcess, Inserter, SqlType, TableDefinition,
+                                 TableName, Telemetry)
+    sql = {"string": SqlType.text(), "integer": SqlType.big_int(), "real": SqlType.double(),
+           "boolean": SqlType.bool(), "date": SqlType.date()}
+    df = pd.read_csv(DATA / src.file, keep_default_na=False, na_values=[""], dtype=str)
+    conv = {
+        "string": lambda v: v,
+        "integer": lambda v: int(float(v)),
+        "real": float,
+        "boolean": lambda v: v.strip().lower() == "true",
+        "date": lambda v: pd.Timestamp(v).date(),
+    }
+    rows = [[None if pd.isna(v) else conv[t](v) for v, (_, t) in zip(r, src.cols)]
+            for r in df.itertuples(index=False, name=None)]
+    EXTRACTS.mkdir(exist_ok=True)
+    path = EXTRACTS / src.hyper
+    table = TableDefinition(TableName("Extract", "Extract"),
+                            [TableDefinition.Column(c, sql[t]) for c, t in src.cols])
+    with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU) as hyper:
+        with Connection(hyper.endpoint, path, CreateMode.CREATE_AND_REPLACE) as con:
+            con.catalog.create_schema("Extract")
+            con.catalog.create_table(table)
+            with Inserter(con, table) as ins:
+                ins.add_rows(rows)
+                ins.execute()
+    return len(rows)
+
+
+def extract_xml(src: "Source", obj: str, nrows: int) -> str:
+    meta = []
+    for i, (c, t) in enumerate(src.cols):
+        agg_m = "Sum" if t in ("integer", "real") else ("Year" if t == "date" else "Count")
+        meta.append(f"""          <metadata-record class='column'>
+            <remote-name>{escape(c)}</remote-name>
+            <remote-type>{REMOTE_TYPE[t]}</remote-type>
+            <local-name>[{escape(c)}]</local-name>
+            <parent-name>[Extract]</parent-name>
+            <remote-alias>{escape(c)}</remote-alias>
+            <ordinal>{i}</ordinal>
+            <family>{escape(src.file)}</family>
+            <local-type>{t}</local-type>
+            <aggregation>{agg_m}</aggregation>
+            <contains-null>true</contains-null>
+            <object-id>[{escape(obj)}]</object-id>
+          </metadata-record>""")
+    return f"""    <extract count='-1' enabled='true' object-id='' units='records'>
+      <connection access_mode='readonly' authentication='auth-none' author-locale='en_US' class='hyper' dbname='{EXTRACT_DIR}/{src.hyper}' default-settings='yes' schema='Extract' sslmode='' tablename='Extract' update-time='{UPDATE_TIME}' username='tableau_internal_user'>
+        <relation name='Extract' table='[Extract].[Extract]' type='table' />
+        <refresh>
+          <refresh-event add-from-file-path='{q(src.caption)}' increment-value='%null%' refresh-type='create' rows-inserted='{nrows}' timestamp-start='2026-01-01 00:00:00.000' />
+        </refresh>
+        <metadata-records>
+{chr(10).join(meta)}
+        </metadata-records>
+      </connection>
+    </extract>
+"""
 
 
 # --------------------------------------------------------------------------- XML builders
@@ -208,7 +278,7 @@ def datasource_xml(src: Source, calcs: list[str], color_maps: dict | None = None
     </connection>
     <aliases enabled='yes' />
 {chr(10).join(cols_ds)}
-    <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+{extract_xml(src, obj, write_extract(src))}    <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
 {style}    <object-graph>
       <objects>
         <object caption='{q(src.file)}' id='{q(obj)}'>
@@ -583,6 +653,10 @@ def main() -> None:
         used = {line.split("filename='")[1].split("'")[0] for line in twb.splitlines() if "filename='" in line}
         for f in sorted(used):
             z.write(DATA / f, f"{PKG_DIR}/{f}")
+        hypers = {line.split(f"dbname='{EXTRACT_DIR}/")[1].split("'")[0] for line in twb.splitlines()
+                  if f"dbname='{EXTRACT_DIR}/" in line}
+        for h in sorted(hypers):
+            z.write(EXTRACTS / h, f"{EXTRACT_DIR}/{h}")
     print(f"Wrote {OUT_TWBX} ({OUT_TWBX.stat().st_size / 1e6:.1f} MB)")
 
 

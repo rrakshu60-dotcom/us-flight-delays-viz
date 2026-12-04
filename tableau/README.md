@@ -1,6 +1,7 @@
 # Tableau workbook: `FlightDelays.twbx`
 
-A packaged Tableau workbook with the data inside, so it needs no setup. Open it in **Tableau Desktop or Tableau Public
+A packaged Tableau workbook with the data inside as Tableau Hyper extracts, so it needs no setup and can be
+saved straight to Tableau Public. Open it in **Tableau Desktop or Tableau Public
 2024.2 or later** (Tableau Public is free; newer versions upgrade the file when it opens). To publish it, use *File → Save to Tableau Public*.
 
 ## Contents

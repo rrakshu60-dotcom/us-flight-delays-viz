@@ -5,3 +5,5 @@ data/raw/*
 !data/raw/.gitkeep
 *.db
 tableau/FlightDelays.twb
+tableau/extracts/
+hyperd*.log
