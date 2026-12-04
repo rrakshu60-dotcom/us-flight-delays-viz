@@ -194,7 +194,9 @@ def build_pages():
 
     picker = visual("overview", 1, "slicer", (980, 8, 284, 64), {"Values": [col("AirlinePicker", "carrier_name")]},
                     "Highlight an airline", "Slicer that highlights one airline",
+                    # the slicer header repeats the raw column name; the visual title is the readable label
                     objects={"data": [{"properties": {"mode": lit("Dropdown")}}],
+                             "header": [{"properties": {"show": lit(False)}}],
                              "selection": [{"properties": {"singleSelect": lit(True)}}]})
     page("overview", "Overview", [
         picker,
@@ -227,7 +229,7 @@ def build_pages():
                {"Category": [col("by_cause", "cause")], "Y": [mea("Share of Delay Minutes")]},
                NARRATIVE.get("title_causes", "Share of delay minutes by cause"),
                "Bar chart of the share of delay minutes by cause", sort=(mea("Share of Delay Minutes"), "Descending")),
-        visual("causes", 2, "stackedBarChart", (628, 16, 636, 688),
+        visual("causes", 2, "barChart", (628, 16, 636, 688),
                {"Category": [col("by_carrier_cause", "carrier_name")], "Series": [col("by_carrier_cause", "cause")],
                 "Y": [mea("Delay Minutes per Flight")]},
                "Delay minutes per scheduled flight, by airline and cause",

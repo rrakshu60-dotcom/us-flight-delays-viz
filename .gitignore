@@ -7,3 +7,6 @@ data/raw/*
 tableau/FlightDelays.twb
 tableau/extracts/
 hyperd*.log
+
+# Tableau lock files
+~*.twbr

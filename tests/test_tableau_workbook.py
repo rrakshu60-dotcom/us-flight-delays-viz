@@ -50,6 +50,8 @@ def test_every_shelf_and_encoding_reference_resolves(wb):
         texts = [ws.findtext("table/rows") or "", ws.findtext("table/cols") or ""]
         texts += [e.get("column") for e in ws.findall("table/panes/pane/encodings/*")]
         texts += [s.get(a) for s in view.findall("computed-sort") for a in ("column", "using")]
+        texts += [f.get("column") for f in view.findall("filter")]
+        texts += [c.text for c in view.findall("slices/column")]
         for t in texts:
             for ds, inst in re.findall(r"\[([^\]]+)\]\.(\[[^\]]+\])", t):
                 if inst not in declared.get(ds, {}):
@@ -85,7 +87,10 @@ def test_dashboards_and_windows_reference_real_sheets(wb):
         assert w.get("name") in sheets | boards
         for vp in w.iter("viewpoint"):
             assert vp.get("name") in sheets
-
+    points = list(wb.iter("story-point"))
+    assert points, "the workbook has no story"
+    for p in points:
+        assert p.get("captured-sheet") in sheets
 
 def test_file_format_matches_a_tableau_2025_save(wb):
     """Version 18.1 with a feature manifest; every column listed in the relation, the metadata records and the

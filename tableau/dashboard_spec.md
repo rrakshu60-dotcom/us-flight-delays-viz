@@ -2,8 +2,14 @@
 
 The pipeline produces every input, and `tableau/build_workbook.py` turns this spec into **`tableau/FlightDelays.twbx`**
 (see [`README.md`](README.md)). This guide documents the design and is also the checklist for polishing the generated
-workbook in Tableau: reference lines, the dual-axis CI band, filters, actions and the phone layout are quicker to add by hand.
+workbook in Tableau: reference lines, the dual-axis CI band, the heatmap filter, actions and the phone layout are quicker to add by hand.
 The workbook mirrors `story/index.html`, so the two can be checked against each other: the numbers must match.
+
+The generated workbook differs from this spec in a few places:
+- *Delay by hour* and *Season* show one network line, not one line per airline.
+- *Airlines* is a sorted bar chart coloured by `[Highlight]`; the CI and the gap to the network are in the tooltip.
+- *Airport map* keeps the ranked airports only (`ranked` = true) and shows the airport code and taxi-out time in the tooltip.
+- The story is built in: nine story points, listed in section 3.
 
 ## 0. Setup
 1. Install the palettes: copy `tableau/Preferences.tps` into *My Tableau Repository* and restart Tableau.
@@ -44,15 +50,20 @@ The workbook mirrors `story/index.html`, so the two can be checked against each 
 - *Parameter action*: clicking an airline sets `[p Highlight Airline]`. Every sheet colours by `[Highlight]`, so the colour follows the entity.
 
 ## 3. Story (Tableau Story points)
-Use the same order and headlines as the HTML story. Copy the headline text from `reports/narrative.json` so the story
-always states what the current data shows:
-1. *title_hour*: sheet 2 + 3
-2. Best and worst times (*heatmap* sentence): sheet 4
-3. *title_carriers*: sheet 5
-4. *title_causes*: sheets 6–7
-5. *title_season*: sheets 8–9
-6. Airports: sheet 10
-7. The long tail: sheet 11
+The story *The story* follows the order of the HTML story. The navigator shows about 25 characters per point, so each
+caption names the step and the sheet title states the result (titles come from `reports/narrative.json`):
+
+| # | Caption | Sheet |
+|---|---|---|
+| 1 | Delays build up all day | Delay by hour |
+| 2 | Late aircraft pass it on | Cascade |
+| 3 | Best and worst slots | Weekday x hour |
+| 4 | Airlines compared | Airlines |
+| 5 | What causes delay | Cause share |
+| 6 | Best and worst months | Season |
+| 7 | Why flights get cancelled | Cancellations |
+| 8 | Delay by airport | Airport map |
+| 9 | Long delays dominate | Long tail |
 
 ## 4. Accessibility checklist
 - [ ] Palette: the CVD-validated set from Preferences.tps; no red/green-only encodings.

@@ -43,6 +43,11 @@ PKG_DIR = "Data/data"  # folder inside the .twbx that holds the CSVs
 EXTRACT_DIR = "Data/Extracts"  # folder inside the .twbx that holds the Hyper extracts
 EXTRACTS = TAB / "extracts"  # local build folder for the .hyper files (gitignored)
 UPDATE_TIME = "01/01/2026 12:00:00 AM"
+# the object graph names the extract table too; without it Tableau cannot open the extract
+EXTRACT_CONTEXT = """          <properties context='extract'>
+            <relation name='Extract' table='[Extract].[Extract]' type='table' />
+          </properties>
+"""
 OUT_LIVE = TAB / "FlightDelays_live.twbx"  # same workbook with live CSV connections only
 WITH_EXTRACTS = True
 
@@ -177,8 +182,8 @@ def write_extract(src: "Source") -> int:
     path = EXTRACTS / src.hyper
     table = TableDefinition(TableName("Extract", "Extract"),
                             [TableDefinition.Column(c, sql[t]) for c, t in src.cols])
-    # file format 0 is the one every Tableau release with Hyper can read; log_config='' keeps hyperd.log out of the repo
-    params = {"default_database_version": "0", "log_config": ""}
+    # file format 2 is what Tableau 2026.x writes for its own extracts; log_config='' keeps hyperd.log out of the repo
+    params = {"default_database_version": "2", "log_config": ""}
     with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU, parameters=params) as hyper:
         with Connection(hyper.endpoint, path, CreateMode.CREATE_AND_REPLACE) as con:
             con.catalog.create_schema("Extract")
@@ -207,8 +212,9 @@ def extract_xml(src: "Source", obj: str, nrows: int) -> str:
             <contains-null>true</contains-null>
             <object-id>[{escape(obj)}]</object-id>
           </metadata-record>""")
+    # attributes match what Tableau Public 2026.3 writes for an extract it created itself
     return f"""    <extract count='-1' enabled='true' object-id='' units='records'>
-      <connection authentication='auth-none' author-locale='en_US' class='hyper' dbname='{EXTRACT_DIR}/{src.hyper}' schema='Extract' tablename='Extract' update-time='{UPDATE_TIME}'>
+      <connection access_mode='readonly' author-locale='en_US' class='hyper' dbname='{EXTRACT_DIR}/{src.hyper}' default-settings='hyper' schema='Extract' sslmode='' tablename='Extract' update-time='{UPDATE_TIME}' username='tableau_internal_user'>
         <relation name='Extract' table='[Extract].[Extract]' type='table' />
         <metadata-records>
 {chr(10).join(meta)}
@@ -287,7 +293,7 @@ def datasource_xml(src: Source, calcs: list[str], color_maps: dict | None = None
           <properties context=''>
             {relation}
           </properties>
-        </object>
+{EXTRACT_CONTEXT if WITH_EXTRACTS else ''}        </object>
       </objects>
     </object-graph>
   </datasource>
@@ -322,8 +328,12 @@ class Sheet:
     """A worksheet: rows/cols shelves, a mark type and encodings, all expressed as fields of one data source."""
 
     def __init__(self, name, src: Source, title, mark, rows=(), cols=(), color=None, size=None, text=None,
-                 detail=(), tooltip=(), sort=None, calcs=(), params=False, color_palette=None):
+                 detail=(), tooltip=(), sort=None, calcs=(), params=False, color_palette=None, hide_headers=(),
+                 label_size=None, keep=None, header_size=None):
         self.name, self.src, self.title, self.mark = name, src, title, mark
+        self.hide_headers, self.label_size = list(hide_headers), label_size
+        # keep: (dimension spec, member) kept by a categorical filter; header_size: (spec, font size) for a header
+        self.keep, self.header_size = keep, header_size
         self.rows, self.cols = list(rows), list(cols)
         self.color, self.size, self.text = color, size, text
         self.detail, self.tooltip, self.sort = list(detail), list(tooltip), sort
@@ -355,6 +365,8 @@ class Sheet:
     def all_specs(self):
         specs = self.rows + self.cols + self.detail + self.tooltip
         specs += [s for s in (self.color, self.size, self.text) if s]
+        if self.keep:
+            specs.append(self.keep[0])
         if self.sort:
             specs += [self.sort[0], self.sort[1]]
         return list(dict.fromkeys(specs))
@@ -434,6 +446,14 @@ class Sheet:
         if self.sort:
             dim, meas, direction = self.sort
             sort = (f"\n          <computed-sort column='{self.ref(dim)}' direction='{direction}' using='{self.ref(meas)}' />")
+        keep, slices = "", ""
+        if self.keep:
+            spec, member = self.keep
+            inst = self.inst(spec)[0]
+            keep = (f"\n          <filter class='categorical' column='{self.ref(spec)}'>"
+                    f"\n            <groupfilter function='member' level='{inst}' member='{member}' user:ui-domain='database' "
+                    f"user:ui-enumeration='inclusive' user:ui-marker='enumerate' />\n          </filter>")
+            slices = f"\n          <slices>\n            <column>{self.ref(spec)}</column>\n          </slices>"
         enc = []
         if self.color:
             enc.append(f"<color column='{self.ref(self.color)}' />")
@@ -451,6 +471,28 @@ class Sheet:
         cols = " / ".join(self.ref(c) for c in self.cols)
         rows = f"({rows})" if len(self.rows) > 1 else rows
         cols = f"({cols})" if len(self.cols) > 1 else cols
+        is_map = any(s.split(":", 1)[1] in GEO for s in self.rows + self.cols)
+        # a map view must name its background map, otherwise Tableau draws nothing
+        mapsources = "\n          <mapsources>\n            <mapsource name='Tableau' />\n          </mapsources>" if is_map else ""
+        rules = []
+        if is_map:
+            rules.append("<style-rule element='map'><format attr='washout' value='0.0' /></style-rule>")
+        for element in ("header", "label") if self.hide_headers else ():
+            rules.append(f"<style-rule element='{element}'>" + "".join(
+                f"<format attr='display' field='{self.ref(h)}' value='false' />" for h in self.hide_headers) + "</style-rule>")
+        if self.header_size:
+            rules.append(f"<style-rule element='label'><format attr='font-size' field='{self.ref(self.header_size[0])}' "
+                         f"value='{self.header_size[1]}' /></style-rule>")
+        if self.label_size:
+            # pane font settings; the customized label alone is not enough for Tableau to draw the KPI text large
+            rules.append(f"<style-rule element='cell'><format attr='font-size' value='{self.label_size}' />"
+                         f"<format attr='font-weight' value='bold' /><format attr='text-align' value='center' /></style-rule>")
+        style = "<style>" + "".join(rules) + "</style>" if rules else "<style />"
+        label = ""
+        if self.label_size and self.text:
+            label = (f"\n            <customized-label>\n              <formatted-text>\n"
+                     f"                <run bold='true' fontcolor='{TEXT}' fontsize='{self.label_size}'>&lt;{self.ref(self.text)}&gt;</run>\n"
+                     f"              </formatted-text>\n            </customized-label>")
         return f"""    <worksheet name='{q(self.name)}'>
       <layout-options>
         <title>
@@ -463,19 +505,19 @@ class Sheet:
         <view>
           <datasources>
             <datasource caption='{q(self.src.caption)}' name='{self.src.name}' />{param_ds}
-          </datasources>
+          </datasources>{mapsources}
           <datasource-dependencies datasource='{self.src.name}'>
 {dep}
-          </datasource-dependencies>{param_dep}{sort}
+          </datasource-dependencies>{param_dep}{keep}{sort}{slices}
           <aggregation value='true' />
         </view>
-        <style />
+        {style}
         <panes>
           <pane selection-relaxation-option='selection-relaxation-allow'>
             <view>
               <breakdown value='auto' />
             </view>
-            <mark class='{self.mark}' />{encodings}
+            <mark class='{self.mark}' />{encodings}{label}
           </pane>
         </panes>
         {f"<rows>{rows}</rows>" if rows else "<rows />"}
@@ -532,6 +574,57 @@ def dashboard_xml(name, sheets_grid, title, w=1200, h=900) -> str:
 """
 
 
+# (sheet, caption) for each story point, in the order of dashboard_spec.md section 3. The story navigator shows
+# about 25 characters per point, so captions only name the step; each sheet's title states the result.
+STORY_POINTS = [
+    ("Delay by hour", "Delays build up all day"),
+    ("Cascade", "Late aircraft pass it on"),
+    ("Weekday x hour", "Best and worst slots"),
+    ("Airlines", "Airlines compared"),
+    ("Cause share", "What causes delay"),
+    ("Season", "Best and worst months"),
+    ("Cancellations", "Why flights get cancelled"),
+    ("Airport map", "Delay by airport"),
+    ("Long tail", "Long delays dominate"),
+]
+
+
+def story_xml(name: str, w=1200, h=1000) -> str:
+    points = []
+    for i, (sheet, caption) in enumerate(STORY_POINTS, start=1):
+        points.append(f"                  <story-point caption='{q(caption)}' captured-sheet='{q(sheet)}' id='{i}' />")
+    return f"""    <dashboard name='{q(name)}' type='storyboard'>
+      <style />
+      <size maxheight='{h}' maxwidth='{w}' minheight='{h}' minwidth='{w}' />
+      <zones>
+        <zone h='100000' id='2' type-v2='layout-basic' w='100000' x='0' y='0'>
+          <zone h='98340' id='1' param='vert' removable='false' type-v2='layout-flow' w='98426' x='787' y='830'>
+            <zone h='5187' id='3' type-v2='title' w='98426' x='787' y='830' />
+            <zone h='10477' id='4' is-fixed='true' paired-zone-id='5' removable='false' type-v2='flipboard-nav' w='98426' x='787' y='6017' />
+            <zone h='82676' id='5' paired-zone-id='4' removable='false' type-v2='flipboard' w='98426' x='787' y='16494'>
+              <flipboard active-id='1' nav-type='caption' show-nav-arrows='true'>
+                <story-points>
+{chr(10).join(points)}
+                </story-points>
+              </flipboard>
+            </zone>
+          </zone>
+        </zone>
+      </zones>
+      <simple-id uuid='{guid("story", name)}' />
+    </dashboard>
+"""
+
+
+def story_window(name: str) -> str:
+    return f"""    <window class='dashboard' name='{q(name)}'>
+      <viewpoints />
+      <active id='4' />
+      <simple-id uuid='{guid("win", name)}' />
+    </window>
+"""
+
+
 # --------------------------------------------------------------------------- workbook
 def build() -> str:
     write_hour_cause()
@@ -547,18 +640,19 @@ def build() -> str:
 
     sheets = [
         Sheet("KPI On-time", S["kpis.csv"], f"On-time rate (arrival < {thr} min late)", "Text",
-              text="avg:on_time_rate"),
-        Sheet("KPI Flights", S["kpis.csv"], "Flights", "Text", text="sum:flights"),
-        Sheet("KPI Cancelled", S["kpis.csv"], "Cancellation rate", "Text", text="avg:cancel_rate"),
+              text="avg:on_time_rate", label_size=26),
+        Sheet("KPI Flights", S["kpis.csv"], "Flights", "Text", text="sum:flights", label_size=26),
+        Sheet("KPI Cancelled", S["kpis.csv"], "Cancellation rate", "Text", text="avg:cancel_rate", label_size=26),
+        # one network line: the rate re-aggregated over all airlines at each hour
         Sheet("Delay by hour", S["by_carrier_hour.csv"], NARRATIVE.get("title_hour", "On-time rate by departure hour"),
-              "Line", rows=["calc:on_time_rate"], cols=["cont:dep_hour"], color="calcdim:highlight",
-              detail=["dim:carrier_name"], calcs=["on_time_rate", "highlight"], params=True),
+              "Line", rows=["calc:on_time_rate"], cols=["ord:dep_hour"], calcs=["on_time_rate"]),
         Sheet("Cascade", S["by_hour_cause.csv"], "Share of delay minutes by cause, by departure hour", "Area",
               rows=["sum:share"], cols=["cont:dep_hour"], color="dim:cause"),
         Sheet("Weekday x hour", S["by_weekday_hour.csv"], "Share of flights not on time, by weekday and hour", "Square",
               rows=["ord:day_of_week", "dim:weekday"], cols=["ord:dep_hour"], color="calc:not_on_time",
-              tooltip=["sum:flights"], calcs=["not_on_time"]),
-        Sheet("Airlines", S["by_carrier.csv"], NARRATIVE.get("title_carriers", "On-time rate by airline"), "Circle",
+              tooltip=["sum:flights"], calcs=["not_on_time"], hide_headers=["ord:day_of_week"],
+              header_size=("ord:dep_hour", 7)),
+        Sheet("Airlines", S["by_carrier.csv"], NARRATIVE.get("title_carriers", "On-time rate by airline"), "Bar",
               rows=["dim:carrier_name"], cols=["calc:on_time_rate"], color="calcdim:highlight",
               tooltip=["calc:ci_low", "calc:ci_high", "sum:flights", "calc:gap_pp"],
               sort=("dim:carrier_name", "calc:on_time_rate", "DESC"),
@@ -570,13 +664,15 @@ def build() -> str:
               "Bar", rows=["dim:carrier_name"], cols=["sum:minutes_per_flight"], color="dim:cause",
               sort=("dim:carrier_name", "sum:minutes_per_flight", "DESC")),
         Sheet("Season", S["by_carrier_month.csv"], NARRATIVE.get("title_season", "On-time rate by month"), "Line",
-              rows=["calc:on_time_rate"], cols=["ord:month"], color="calcdim:highlight", detail=["dim:carrier_name"],
-              calcs=["on_time_rate", "highlight"], params=True),
+              rows=["calc:on_time_rate"], cols=["ord:month"], calcs=["on_time_rate"]),
         Sheet("Cancellations", S["cancellations_by_month_reason.csv"], "Cancellations by month and reason", "Bar",
               rows=["sum:cancellations"], cols=["ord:month"], color="dim:cancel_reason_label"),
         Sheet("Airport map", S["by_airport.csv"], "Departure delays by airport (size = flights)", "Circle",
               rows=["avg:lat"], cols=["avg:lon"], size="sum:flights", color="avg:dep_delayed_rate",
-              detail=["dim:code"], tooltip=["dim:name", "dim:city", "avg:taxi_out_mean"]),
+              # no Name or City in the tooltip: with either, Tableau Public 2026.3 never finishes drawing the map
+              detail=["dim:code"], tooltip=["avg:taxi_out_mean"],
+              # only the ranked airports (enough departures); the Pacific islands otherwise zoom the map out to the world
+              keep=("dim:ranked", "true")),
         Sheet("Long tail", S["delay_distribution.csv"], "Share of flights by arrival delay", "Bar",
               rows=["sum:share"], cols=["dim:bucket"], color="dim:is_late", sort=("dim:bucket", "sum:bucket_order", "ASC")),
     ]
@@ -603,11 +699,14 @@ def build() -> str:
         (3, ["Delay by hour", "Weekday x hour"]),
         (3, ["Airlines", "Cause by airline"]),
         (3, ["Airport map"]),
-    ], NARRATIVE.get("title_main", "Why flights run late"))
+    ], NARRATIVE.get("title_main", "Why flights run late"), h=1400)
     windows = "".join(s.window_xml() for s in sheets)
     windows += dashboard_window("Why flights run late", ["KPI On-time", "KPI Flights", "KPI Cancelled", "Delay by hour",
                                                          "Weekday x hour", "Airlines", "Cause by airline", "Airport map"],
                                 maximized=True, active=3)
+    story_name = "The story"
+    dash += story_xml(story_name)
+    windows += story_window(story_name)
     manifest = "\n".join(f"    <{m} />" for m in MANIFEST)
     palettes = """    <color-palette name='Flight Delays · categorical (CVD-validated)' type='regular'>
       <color>#257de0</color>
@@ -626,7 +725,7 @@ def build() -> str:
     </color-palette>
 """
     return f"""<?xml version='1.0' encoding='utf-8' ?>
-<workbook original-version='{VERSION}' source-build='{SOURCE_BUILD}' source-platform='win' version='{VERSION}' xmlns:user='http://www.tableausoftware.com/xml/user'>
+<workbook locale='en_US' original-version='{VERSION}' source-build='{SOURCE_BUILD}' source-platform='win' version='{VERSION}' xmlns:user='http://www.tableausoftware.com/xml/user'>
   <document-format-change-manifest>
 {manifest}
   </document-format-change-manifest>
