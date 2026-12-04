@@ -208,7 +208,7 @@ def datasource_xml(src: Source, calcs: list[str], color_maps: dict | None = None
     </connection>
     <aliases enabled='yes' />
 {chr(10).join(cols_ds)}
-    <layout dim-ordering='alphabetic' dim-percentage='0.5' measure-ordering='alphabetic' measure-percentage='0.4' show-structure='true' />
+    <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
 {style}    <object-graph>
       <objects>
         <object caption='{q(src.file)}' id='{q(obj)}'>

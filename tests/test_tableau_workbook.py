@@ -108,6 +108,9 @@ def test_file_format_matches_a_tableau_2025_save(wb):
         assert f"[__tableau_internal_object_id__].[{obj}]" in cols
     for vp in wb.iter("viewpoint"):
         assert vp.find("zoom").get("type") == "entire-view"
+    # Tableau 2026.x rejects the old layout percentage attributes, and 2024.2-2025.x does not need them
+    for lay in wb.iter("layout"):
+        assert not {"dim-percentage", "measure-percentage"} & set(lay.attrib)
 
 
 def test_packaged_data_matches_connections(wb):
