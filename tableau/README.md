@@ -4,6 +4,10 @@ A packaged Tableau workbook with the data inside as Tableau Hyper extracts, so i
 saved straight to Tableau Public. Open it in **Tableau Desktop or Tableau Public
 2024.2 or later** (Tableau Public is free; newer versions upgrade the file when it opens). To publish it, use *File → Save to Tableau Public*.
 
+**Two copies.** `FlightDelays.twbx` carries Hyper extracts for Tableau Public. `FlightDelays_live.twbx` is the same
+workbook connected straight to the packaged CSVs. If your Tableau cannot open the extracts, open the live copy, then
+use *Data → (each data source) → Extract Data… → Extract* before *Save to Tableau Public*.
+
 ## Contents
 | Sheet | What it shows | Source extract |
 |---|---|---|

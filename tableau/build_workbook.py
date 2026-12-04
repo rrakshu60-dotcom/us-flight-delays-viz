@@ -43,6 +43,8 @@ PKG_DIR = "Data/data"  # folder inside the .twbx that holds the CSVs
 EXTRACT_DIR = "Data/Extracts"  # folder inside the .twbx that holds the Hyper extracts
 EXTRACTS = TAB / "extracts"  # local build folder for the .hyper files (gitignored)
 UPDATE_TIME = "01/01/2026 12:00:00 AM"
+OUT_LIVE = TAB / "FlightDelays_live.twbx"  # same workbook with live CSV connections only
+WITH_EXTRACTS = True
 
 sys.path.insert(0, str(ROOT))
 from src.config import load  # noqa: E402
@@ -175,7 +177,9 @@ def write_extract(src: "Source") -> int:
     path = EXTRACTS / src.hyper
     table = TableDefinition(TableName("Extract", "Extract"),
                             [TableDefinition.Column(c, sql[t]) for c, t in src.cols])
-    with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU) as hyper:
+    # file format 0 is the one every Tableau release with Hyper can read; log_config='' keeps hyperd.log out of the repo
+    params = {"default_database_version": "0", "log_config": ""}
+    with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU, parameters=params) as hyper:
         with Connection(hyper.endpoint, path, CreateMode.CREATE_AND_REPLACE) as con:
             con.catalog.create_schema("Extract")
             con.catalog.create_table(table)
@@ -199,15 +203,13 @@ def extract_xml(src: "Source", obj: str, nrows: int) -> str:
             <family>{escape(src.file)}</family>
             <local-type>{t}</local-type>
             <aggregation>{agg_m}</aggregation>
+            <approx-count>{nrows}</approx-count>
             <contains-null>true</contains-null>
             <object-id>[{escape(obj)}]</object-id>
           </metadata-record>""")
     return f"""    <extract count='-1' enabled='true' object-id='' units='records'>
-      <connection access_mode='readonly' authentication='auth-none' author-locale='en_US' class='hyper' dbname='{EXTRACT_DIR}/{src.hyper}' default-settings='yes' schema='Extract' sslmode='' tablename='Extract' update-time='{UPDATE_TIME}' username='tableau_internal_user'>
+      <connection authentication='auth-none' author-locale='en_US' class='hyper' dbname='{EXTRACT_DIR}/{src.hyper}' schema='Extract' tablename='Extract' update-time='{UPDATE_TIME}'>
         <relation name='Extract' table='[Extract].[Extract]' type='table' />
-        <refresh>
-          <refresh-event add-from-file-path='{q(src.caption)}' increment-value='%null%' refresh-type='create' rows-inserted='{nrows}' timestamp-start='2026-01-01 00:00:00.000' />
-        </refresh>
         <metadata-records>
 {chr(10).join(meta)}
         </metadata-records>
@@ -278,7 +280,7 @@ def datasource_xml(src: Source, calcs: list[str], color_maps: dict | None = None
     </connection>
     <aliases enabled='yes' />
 {chr(10).join(cols_ds)}
-{extract_xml(src, obj, write_extract(src))}    <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+{extract_xml(src, obj, write_extract(src)) if WITH_EXTRACTS else ''}    <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
 {style}    <object-graph>
       <objects>
         <object caption='{q(src.file)}' id='{q(obj)}'>
@@ -645,10 +647,8 @@ def build() -> str:
 """
 
 
-def main() -> None:
-    twb = build()
-    OUT_TWB.write_text(twb, encoding="utf-8")
-    with zipfile.ZipFile(OUT_TWBX, "w", zipfile.ZIP_DEFLATED) as z:
+def package(twb: str, out: Path) -> None:
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(OUT_TWB.name, twb)
         used = {line.split("filename='")[1].split("'")[0] for line in twb.splitlines() if "filename='" in line}
         for f in sorted(used):
@@ -657,7 +657,17 @@ def main() -> None:
                   if f"dbname='{EXTRACT_DIR}/" in line}
         for h in sorted(hypers):
             z.write(EXTRACTS / h, f"{EXTRACT_DIR}/{h}")
-    print(f"Wrote {OUT_TWBX} ({OUT_TWBX.stat().st_size / 1e6:.1f} MB)")
+    print(f"Wrote {out} ({out.stat().st_size / 1e6:.1f} MB)")
+
+
+def main() -> None:
+    global WITH_EXTRACTS
+    WITH_EXTRACTS = False
+    package(build(), OUT_LIVE)
+    WITH_EXTRACTS = True
+    twb = build()
+    OUT_TWB.write_text(twb, encoding="utf-8")
+    package(twb, OUT_TWBX)
 
 
 if __name__ == "__main__":
