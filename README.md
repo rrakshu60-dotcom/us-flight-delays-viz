@@ -39,7 +39,7 @@ All numbers come from [`reports/narrative.json`](reports/narrative.json), which 
 3. **Narrative.** [`src/narrative.py`](src/narrative.py) writes every sentence and headline from the data. If a pattern reverses, the wording changes with it.
 4. **Web story.** [`story/index.html`](story/index.html) is a scrolling Plotly page with an airline filter, a data table for every chart, light and dark modes and a phone layout.
 5. **Tableau.** [`tableau/FlightDelays.twbx`](tableau) has 13 sheets, a dashboard and a nine-point story, with the data packaged as Hyper extracts. `tableau/build_workbook.py` writes it from the extracts. See [`tableau/README.md`](tableau/README.md).
-6. **Power BI.** [`powerbi/FlightDelays.pbip`](powerbi) has 4 pages and 18 DAX measures over the same extracts, written by `powerbi/build_pbip.py`. See [`powerbi/README.md`](powerbi/README.md).
+6. **Power BI.** [`powerbi/FlightDelays.pbip`](powerbi) has 4 pages and 18 DAX measures over the same extracts, written by `powerbi/build_pbip.py`. [`powerbi/FlightDelays.pbix`](powerbi/FlightDelays.pbix) is a single-file copy with the data loaded. See [`powerbi/README.md`](powerbi/README.md).
 7. **Chart makeovers.** Three before-and-after redesigns, with the reasoning in [`docs/makeovers.md`](docs/makeovers.md).
 
 Column names, the on-time threshold, labels, colours and ranking rules are in `config/settings.json`. The palette is checked for colour-blind safety in light and dark modes ([`docs/accessibility.md`](docs/accessibility.md)).
@@ -69,7 +69,7 @@ src/             etl, aggregate, narrative, story, makeovers
 data/processed/  committed extracts
 story/           the web story
 tableau/         FlightDelays.twbx and the script that builds it
-powerbi/         FlightDelays.pbip and the script that builds it
+powerbi/         FlightDelays.pbip, FlightDelays.pbix and the script that builds them
 reports/         narrative.json, figures, makeovers
 docs/            makeovers, accessibility
 tests/           pytest tests

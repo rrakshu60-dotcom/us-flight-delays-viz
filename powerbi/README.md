@@ -3,6 +3,9 @@
 A **Power BI Project** over the same extracts as the story and the Tableau workbook (`tableau/data/*.csv`).
 It opens like a `.pbix`. *File → Save as* produces a `.pbix` file if you need one.
 
+**Just want to look at it?** Open [`FlightDelays.pbix`](FlightDelays.pbix): a single-file copy with the data
+already loaded, so no parameter or refresh is needed.
+
 ## Open it (about 2 minutes)
 1. Install **Power BI Desktop** (free, Windows).
 2. Double-click `powerbi/FlightDelays.pbip`.
